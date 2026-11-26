@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Space Quiz Invaders lớp 9</title>
+    <title>Đấu Trường Vũ Trụ - Inventions Vocabulary & Present Perfect</title>
     <style>
         :root {
             --bg-color: #020010;
@@ -13,7 +13,6 @@
             --border-neon: #00fff0;
             --correct-color: #00ff87;
             --wrong-color: #ff4b5c;
-            --laser-color: #00fff0;
         }
 
         body {
@@ -21,7 +20,7 @@
             background: var(--bg-color);
             background-image: 
                 radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 40px),
-                radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px),
+                radial-gradient(white, rgba(255,255,255,.1) 1px, transparent 30px),
                 radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 40px);
             background-size: 550px 550px, 350px 350px, 250px 250px;
             background-position: 0 0, 40px 60px, 130px 270px;
@@ -35,13 +34,14 @@
             overflow-x: hidden;
         }
 
-        body.panic-mode {
-            animation: spacePanic 0.5s infinite alternate;
-        }
-
-        @keyframes spacePanic {
-            from { background-color: #020010; }
-            to { background-color: #20000a; }
+        #laser-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 100;
         }
 
         #quiz-container {
@@ -55,6 +55,9 @@
             position: relative;
             backdrop-filter: blur(8px);
             box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            z-index: 1;
         }
 
         .header-title {
@@ -76,103 +79,69 @@
             color: #00fff0;
             margin-bottom: 10px;
             font-weight: bold;
-        }
-
-        .timer-zone-wrapper {
-            margin: 15px 0;
-            text-align: center;
-        }
-
-        .timer-container {
-            width: 100%;
-            height: 16px;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 8px;
-            overflow: hidden;
-            border: 2px solid rgba(0, 255, 240, 0.4);
-            box-shadow: inset 0 0 10px rgba(0, 255, 240, 0.2);
-        }
-
-        .timer-bar {
-            height: 100%;
-            width: 100%;
-            background: linear-gradient(to right, #00ff87, #00fff0);
-            transition: width 1s linear, background 0.5s;
-        }
-
-        #countdown-text {
-            color: #00ff87;
-            font-size: 1.3rem;
-            font-weight: 900;
-            text-shadow: 0 0 8px currentColor;
-        }
-        #countdown-text.warning { color: #ffaa00; }
-        #countdown-text.panic { color: #ff4b5c; animation: textBlink 0.4s infinite alternate; }
-
-        @keyframes textBlink {
-            from { opacity: 1; transform: scale(1); }
-            to { opacity: 0.5; transform: scale(1.05); }
+            flex-wrap: wrap;
+            gap: 10px;
         }
 
         .question-box {
             background: rgba(13, 17, 43, 0.9);
             border: 2px solid #fff;
             border-radius: 12px;
-            padding: 20px;
-            font-size: 1.3rem;
-            line-height: 1.5;
+            padding: 25px;
+            font-size: 1.25rem;
+            line-height: 1.6;
             margin-bottom: 15px;
             text-align: center;
             box-shadow: 0 4px 15px rgba(0,0,0,0.5);
         }
 
-        .options-grid {
+        .mcq-options-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 15px;
-            margin-bottom: 20px;
-            position: relative;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 15px;
         }
 
-        .option-btn {
-            background: rgba(19, 26, 68, 0.85);
+        .mcq-btn {
+            background: rgba(10, 12, 38, 0.95);
             border: 2px solid var(--border-neon);
-            border-radius: 6px;
-            padding: 22px 20px;
             color: #fff;
-            font-size: 1.1rem;
-            text-align: left;
+            padding: 14px 18px;
+            border-radius: 8px;
+            font-size: 1.05rem;
+            font-weight: 600;
             cursor: pointer;
-            transition: background 0.2s, box-shadow 0.2s, border-color 0.2s;
-            position: relative;
-            overflow: hidden;
+            transition: all 0.2s ease-in-out;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
         }
 
-        .option-btn:hover:not(:disabled) {
-            background: rgba(0, 180, 219, 0.25);
-            box-shadow: 0 0 15px rgba(0, 255, 240, 0.4);
+        .mcq-btn:hover:not(:disabled) {
+            background: #00fff0;
+            color: #000;
+            transform: translateY(-2px);
+            box-shadow: 0 0 12px #00fff0;
         }
 
-        .option-prefix { color: var(--accent-color); font-weight: bold; margin-right: 8px; }
+        .mcq-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
 
-        .option-btn.correct {
-            background: rgba(17, 153, 142, 0.9) !important;
+        .mcq-btn.correct-choice {
+            background: var(--correct-color) !important;
+            color: #000 !important;
             border-color: var(--correct-color) !important;
-            box-shadow: 0 0 25px var(--correct-color) !important;
-            animation: hitVibrate 0.1s infinite;
+            font-weight: bold;
         }
 
-        .option-btn.wrong {
-            background: rgba(255, 65, 108, 0.9) !important;
+        .mcq-btn.wrong-choice {
+            background: var(--wrong-color) !important;
+            color: #fff !important;
             border-color: var(--wrong-color) !important;
-            box-shadow: 0 0 25px var(--wrong-color) !important;
-            animation: hitVibrate 0.1s infinite;
-        }
-
-        @keyframes hitVibrate {
-            0% { transform: translate(2px, 1px) rotate(0deg); }
-            50% { transform: translate(-1px, -1px) rotate(1deg); }
-            100% { transform: translate(1px, 2px) rotate(-1deg); }
         }
 
         .battle-deck {
@@ -180,7 +149,7 @@
             grid-template-columns: 1fr 180px;
             gap: 15px;
             margin-top: 20px;
-            min-height: 185px;
+            min-height: 140px;
             align-items: stretch;
         }
 
@@ -217,7 +186,7 @@
             display: flex;
             flex-direction: column;
             justify-content: center;
-            gap: 10px;
+            gap: 12px;
             box-shadow: inset 0 0 15px rgba(0, 255, 240, 0.2);
         }
 
@@ -235,7 +204,7 @@
             background: linear-gradient(135deg, #0d1b3e, #162a65);
             border: 1px solid #00fff0;
             color: white;
-            padding: 8px 5px;
+            padding: 10px 5px;
             border-radius: 4px;
             font-weight: bold;
             cursor: pointer;
@@ -258,7 +227,6 @@
             border-color: #333 !important;
             color: #555 !important;
             cursor: not-allowed;
-            box-shadow: none;
         }
 
         .lifeline-count {
@@ -270,53 +238,8 @@
             font-weight: 900;
         }
 
-        .end-now-btn {
-            background: linear-gradient(135deg, #4a0e17, #7a1826);
-            border: 1px solid var(--wrong-color);
-            color: #fff;
-            padding: 6px 5px;
-            border-radius: 4px;
-            font-size: 0.8rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.2s;
-            text-align: center;
-        }
-
-        .end-now-btn:hover {
-            background: var(--wrong-color);
-            box-shadow: 0 0 10px var(--wrong-color);
-        }
-
-        .written-container {
-            grid-column: span 2;
-            background: rgba(13, 17, 43, 0.8);
-            border: 2px dashed var(--border-neon);
-            padding: 20px;
-            border-radius: 8px;
-            text-align: center;
-        }
-
-        .written-input {
-            width: 80%;
-            max-width: 400px;
-            padding: 12px 20px;
-            font-size: 1.2rem;
-            border: 2px solid var(--border-neon);
-            border-radius: 4px;
-            background: #020215;
-            color: #fff;
-            text-align: center;
-            outline: none;
-            box-shadow: 0 0 10px rgba(0, 255, 240, 0.2);
-        }
-
-        .written-input:focus {
-            box-shadow: 0 0 15px #00fff0;
-        }
-
         #status-message {
-            height: 25px;
+            min-height: 35px;
             margin-top: 10px;
             font-size: 1.1rem;
             font-weight: bold;
@@ -349,7 +272,7 @@
             text-align: left;
             border-left: 4px solid var(--accent-color);
             line-height: 1.7;
-            font-size: 1rem;
+            font-size: 0.95rem;
         }
 
         .start-game-btn, .control-btn {
@@ -365,198 +288,71 @@
             transition: transform 0.2s;
         }
 
-        .start-game-btn:hover, .control-btn:hover {
-            transform: scale(1.03);
-        }
-
         .control-btn { font-size: 1rem; padding: 12px 25px; }
-        .control-btn.blue { background: linear-gradient(135deg, #00b4db, #0083b0); color: #fff; box-shadow: 0 0 15px rgba(0,180,219,0.4); }
+        .control-btn.blue { background: linear-gradient(135deg, #00b4db, #0083b0); color: #fff; }
 
-        .btn-group { display: flex; gap: 15px; justify-content: center; margin-top: 20px; }
-
+        .btn-group { display: flex; gap: 15px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
         .history-container { text-align: left; max-height: 350px; overflow-y: auto; margin-top: 20px; }
         .history-item { background: rgba(255, 255, 255, 0.03); padding: 15px; margin-bottom: 10px; border-radius: 6px; border-left: 4px solid #fff; }
         .history-item.history-correct { border-left-color: var(--correct-color); }
         .history-item.history-wrong { border-left-color: var(--wrong-color); }
 
-        .cards-board-container {
-            position: relative;
-            width: 100%;
-            max-width: 500px;
-            height: 380px;
-            margin: 25px auto 0 auto;
-        }
-
-        .card-slot {
-            position: absolute;
-            width: 125px;
-            height: 165px;
-            perspective: 1000px;
-            cursor: pointer;
-            z-index: 2;
-            transition: top 0.4s ease-in-out, left 0.4s ease-in-out, transform 0.4s ease-in-out;
-        }
-
-        .card-inner {
-            width: 100%; height: 100%;
-            position: relative;
-            transform-style: preserve-3d;
-            transition: transform 0.6s;
-            transform: rotateY(180deg);
-        }
-
-        .card-slot.face-down .card-inner { transform: rotateY(0deg); }
-        .card-slot.face-up .card-inner { transform: rotateY(180deg); }
-
-        .card-front, .card-back {
-            position: absolute;
-            width: 100%; height: 100%;
-            backface-visibility: hidden;
-            border-radius: 8px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 10px;
-            box-sizing: border-box;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.6);
-        }
-
-        .card-front {
-            background: linear-gradient(135deg, #1f4068, #162447);
-            border: 2px solid var(--border-neon);
-        }
-
-        .card-front-pattern {
-            width: 100%; height: 100%;
-            border: 1px dashed rgba(0, 255, 240, 0.4);
-            border-radius: 4px;
-        }
-
-        .card-back {
-            background: linear-gradient(135deg, #111, #1a1a2e);
-            color: #fff;
-            transform: rotateY(180deg);
-            font-weight: bold;
-            font-size: 0.85rem;
-            text-align: center;
-            border: 2px solid var(--accent-color);
-        }
-
-        .card-slot.zoomed-winner {
-            transform: scale(1.15) !important;
-            box-shadow: 0 0 25px gold;
-            z-index: 10;
-        }
-        
-        .card-slot.disabled {
-            cursor: not-allowed;
-            pointer-events: none;
-        }
-        
-        .card-slot.highlight-ready {
-            box-shadow: 0 0 15px var(--border-neon);
-            border-radius: 8px;
-            pointer-events: auto;
-            cursor: pointer;
-        }
-
-        /* Formspree styling */
-        .formspree-container {
-            max-width: 420px;
-            margin: 25px auto;
-            padding: 20px;
-            border: 2px solid var(--border-neon);
-            border-radius: 10px;
-            background: rgba(13, 17, 43, 0.85);
-            box-shadow: 0 0 15px rgba(0, 255, 240, 0.1);
-        }
-        .form-group {
-            margin-bottom: 15px;
-            text-align: left;
-        }
-        .form-group label {
-            display: block;
-            margin-bottom: 6px;
-            font-size: 0.95rem;
-            color: #00fff0;
-            font-weight: bold;
-        }
-        .form-group input {
-            width: 100%;
-            padding: 10px 14px;
-            font-size: 1.1rem;
-            border: 2px solid rgba(0, 255, 240, 0.5);
-            border-radius: 6px;
-            background: #020215;
-            color: #fff;
-            box-sizing: border-box;
-            outline: none;
-        }
-        .form-group input:focus {
-            border-color: var(--border-neon);
-            box-shadow: 0 0 10px rgba(0, 255, 240, 0.3);
-        }
-        .form-group input[readonly] {
-            background: #161b33;
-            border-color: #333;
-            color: var(--accent-color);
-            font-weight: bold;
-            cursor: not-allowed;
-        }
+        .heart-icon { color: #ff4b5c; font-size: 1.4rem; }
 
         @media (max-width: 600px) {
-            .options-grid { grid-template-columns: 1fr; }
+            .mcq-options-grid { grid-template-columns: 1fr; }
             .battle-deck { grid-template-columns: 1fr; }
-            .cards-board-container { height: 300px; max-width: 360px;}
-            .card-slot { width: 95px; height: 130px; }
         }
     </style>
 </head>
 <body>
 
+<canvas id="laser-canvas"></canvas>
+
 <div id="quiz-container">
     
+    <!-- INTRO SCREEN -->
     <div id="intro-screen" class="screen active-screen">
-        <div class="header-title">BTVN</div>
-        <p style="font-size: 1.2rem; color: #00fff0; text-align: center; margin: 0;">English Grade 9 - Global Success Edition</p>
+        <div class="header-title">Đấu Trường Vũ Trụ (Inventions Vocab & Present Perfect)</div>
+        <p style="font-size: 1.1rem; color: #00fff0; text-align: center; margin: 0;">
+            Inventions (Basic Vocab from 2 Images) & Present Perfect
+        </p>
         
         <div class="intro-rules">
-            <strong>🚀 THÔNG TIN ĐỀ THI ĐẤU TRƯỜNG (65 CÂU):</strong><br>
-            • Đề thi gồm <b>65 câu hỏi</b> trích xuất từ SGK Tiếng Anh 9 Global Success mới nhất.<br>
-            • <b>Tính toán điểm số</b>: Điểm số của mỗi câu trả lời chính xác sẽ được cộng thêm số giây còn lại trên đồng hồ đếm ngược. Nếu kích hoạt bổ trợ Chậm Giờ, số giây cộng thêm sẽ tự động chia đôi để đảm bảo tính cân bằng.<br>
-            • 🎁 <b>Vòng Quà Tặng Đặc Biệt</b>: Xuất hiện <b>sau mỗi 3 câu hỏi</b>. Hệ thống sẽ xáo trộn các lá bài tự động trong vòng 7 giây trước khi cho phép mở quà.
+            <strong>🚀 NỘI DUNG BÀI KIỂM TRA (40 CÂU TRẮC NGHIỆM):</strong><br>
+            • <b>Phần 1 (Câu 1 - 20):</b> Từ vựng cơ bản lấy từ 2 hình ảnh về chủ đề phát minh / công nghệ (<i>vacuum cleaner, charge, app, convenient, laboratory, driverless, install, light, invent, storage space, button, device, book, display, expensive, wipe away, advantage, develop, recognise, thanks to</i>).<br>
+            • <b>Phần 2 (Câu 21 - 40):</b> Thì hiện tại hoàn thành cơ bản (<i>have/has + V3/ed, ever, never, already, yet, for, since, just, recently</i>).<br>
+            • Bạn có <b>5 Mạng ❤️</b> và <b>3 lần Gợi Ý Hệ Thống 💡</b>. Sẵn sàng cất cánh!
         </div>
+        
         <div style="text-align: center;">
-            <button class="start-game-btn" onclick="startGame()">Bắt Đầu Vượt Ải Ngay</button>
+            <button class="start-game-btn" onclick="startGame()">Bắt Đầu Bứt Phá 🚀</button>
         </div>
     </div>
 
+    <!-- GAMEPLAY SCREEN -->
     <div id="game-screen" class="screen">
         <div class="progress-info">
-            <div>Câu hỏi: <span id="current-q-num">1</span> / 65</div>
+            <div>Thử thách: <span id="current-q-num">1</span> / <span id="total-q-num">40</span></div>
+            <div id="lives-display">Mạng: <span class="heart-icon">❤️❤️❤️❤️❤️</span></div>
             <div style="color: var(--accent-color);">Điểm: <span id="score-display">0</span></div>
-            <div>Giờ còn: <span id="countdown-text">50s</span></div>
+            <div style="color: #00fff0;">⏳ Thời gian: <span>Không giới hạn ♾️</span></div>
         </div>
 
         <div class="question-box">
-            <div id="question-text">...</div>
+            <div id="instruction-title" style="font-size: 0.95rem; color: #00fff0; margin-bottom: 8px; text-transform: uppercase;">🎯 CHỌN ĐÁP ÁN ĐÚNG:</div>
+            <div id="question-prompt" style="font-weight: 600; margin-bottom: 15px;"></div>
+            <div id="mcq-options" class="mcq-options-grid"></div>
         </div>
-
-        <div class="timer-zone-wrapper">
-            <div class="timer-container">
-                <div id="timer-bar" class="timer-bar"></div>
-            </div>
-        </div>
-
-        <div id="answers-zone"></div>
 
         <div id="status-message"></div>
+
         <div style="text-align: center;">
             <button id="next-btn" class="action-btn" onclick="nextQuestion()">Câu Tiếp Theo ➜</button>
         </div>
 
         <div class="battle-deck">
-            <div class="space-arena" id="arena-box">
+            <div class="space-arena">
                 <div class="spaceship-container" id="player-ship">
                     <svg class="spaceship-svg" viewBox="0 0 60 60">
                         <path d="M30,5 L10,50 L25,42 L30,55 L35,42 L50,50 Z" fill="#00ff87" stroke="#ffffff" stroke-width="2"/>
@@ -567,670 +363,329 @@
                 </div>
             </div>
 
-            <div class="powerup-cockpit" id="lifelines-zone">
-                <div class="cockpit-label">Hỗ Trợ</div>
-                <button id="ll-5050" class="lifeline-btn" onclick="use5050()">
-                    <span id="text-5050">50:50</span> <span id="count-5050" class="lifeline-count">1</span>
+            <div class="powerup-cockpit">
+                <div class="cockpit-label">Hỗ Trợ Vũ Trụ</div>
+                <button id="ll-hint" class="lifeline-btn" onclick="useGrammarHint()">
+                    <span>Gợi Ý Hệ Thống</span> <span id="count-hint" class="lifeline-count">3</span>
                 </button>
-                <button id="ll-double" class="lifeline-btn" onclick="useDoubleScore()">
-                    <span>x2 Điểm</span> <span id="count-double" class="lifeline-count">1</span>
-                </button>
-                <button id="ll-notimer" class="lifeline-btn" onclick="useNoTimer()">
-                    <span>Chậm Giờ</span> <span id="count-notimer" class="lifeline-count">1</span>
-                </button>
-                <button class="end-now-btn" onclick="endGame()">Nộp Bài Sớm (Test Formspree)</button>
             </div>
         </div>
     </div>
 
-    <div id="bonus-screen" class="screen">
-        <div class="header-title" style="color: #ffeb3b;">🎁 HỘP QUÀ BÍ ẨN 🎁</div>
-        <p id="bonus-instructions" style="font-size: 1.2rem; color: #00fff0; font-weight: bold; text-align: center;">Chuẩn bị...</p>
-
-        <div class="cards-board-container" id="cards-board-element">
-            <div id="card-0" class="card-slot face-down" onclick="flipCard(0, this)"><div class="card-inner"><div class="card-front"><div class="card-front-pattern"></div></div><div class="card-back" id="cb-0">?</div></div></div>
-            <div id="card-1" class="card-slot face-down" onclick="flipCard(1, this)"><div class="card-inner"><div class="card-front"><div class="card-front-pattern"></div></div><div class="card-back" id="cb-1">?</div></div></div>
-            <div id="card-2" class="card-slot face-down" onclick="flipCard(2, this)"><div class="card-inner"><div class="card-front"><div class="card-front-pattern"></div></div><div class="card-back" id="cb-2">?</div></div></div>
-            <div id="card-3" class="card-slot face-down" onclick="flipCard(3, this)"><div class="card-inner"><div class="card-front"><div class="card-front-pattern"></div></div><div class="card-back" id="cb-4">?</div></div></div>
-            <div id="card-4" class="card-slot face-down" onclick="flipCard(4, this)"><div class="card-inner"><div class="card-front"><div class="card-front-pattern"></div></div><div class="card-back" id="cb-3">?</div></div></div>
-        </div>
-
-        <div id="bonus-status" style="height: 30px; font-weight: bold; color: #00ff87; font-size: 1.2rem; margin-top: 15px; text-align: center;"></div>
-    </div>
-
+    <!-- RESULT SCREEN -->
     <div id="result-screen" class="screen" style="text-align: center;">
-        <h2>Đã Hoàn Thành Bài Kiểm Tra!</h2>
-        <div style="font-size: 1.5rem; margin: 15px 0;">Tổng điểm số đạt được: <span id="final-score" style="color: var(--accent-color); font-weight:bold;">0</span> điểm</div>
+        <h2>Chúc Mừng Bạn Đã Hoàn Thành!</h2>
+        <div style="font-size: 1.5rem; margin: 15px 0;">Điểm số đạt được: <span id="final-score" style="color: var(--accent-color); font-weight:bold;">0</span> / 4000 điểm</div>
         <div style="font-size: 1.3rem; color: var(--correct-color); font-weight: bold; margin-bottom: 25px;" id="reward-level"></div>
-        
-        <form action="https://formspree.io/f/mvznjpeg" method="POST" class="formspree-container">
-            <div class="form-group">
-                <label for="student-name-input">Họ và Tên Học Sinh:</label>
-                <input type="text" id="student-name-input" name="Họ và Tên" placeholder="Nhập tên của em..." required>
-            </div>
-            <div class="form-group">
-                <label for="form-score-input">Tổng Điểm Số (Không thể sửa):</label>
-                <input type="text" id="form-score-input" name="Tổng Điểm Số" readonly>
-            </div>
-            
-            <input type="hidden" id="form-history-input" name="Lịch Sử Làm Bài">
-
-            <button type="submit" class="control-btn blue" style="width: 100%; font-size: 1.1rem;">Nộp Báo Cáo Kết Quả</button>
-        </form>
 
         <div class="btn-group">
-            <button class="control-btn" onclick="restartGame()">Thực Hiện Lại</button>
-            <button class="control-btn blue" onclick="showHistoryScreen()">Xem Lịch Sử Câu Sai</button>
+            <button class="control-btn" onclick="restartGame()">Chơi Lại Từ Đầu</button>
+            <button class="control-btn blue" onclick="showHistoryScreen()">Xem Chi Tiết Lịch Sử</button>
         </div>
     </div>
 
+    <!-- REVISE HISTORY SCREEN -->
     <div id="history-screen" class="screen" style="text-align: center;">
         <h2 style="color: #00fff0;">Bảng Xem Lại Kết Quả</h2>
         <div class="history-container" id="history-list"></div>
-        <button class="control-btn" style="margin-top:20px;" onclick="restartGame()">Quay Lại Trang Chủ</button>
+        <button class="control-btn" style="margin-top:20px;" onclick="restartGame()">Quay Lại Từ Đầu</button>
     </div>
-
 </div>
 
 <script>
     const quizData = [
-        // ==========================================
-        // PART 1: GRAMMAR PRACTICE (Questions 1 - 35)
-        // ==========================================
-        { type: "mcq", q: "The master craftsman usually _________ the young apprentices how to make traditional lanterns.", a: "teach", b: "teaches", c: "is teaching", d: "has taught", correct: "B", exp: "Diễn tả hành động thường xuyên lặp đi lặp lại ở Hiện tại đơn với chủ ngữ số ít." },
-        { type: "mcq", q: "Look! The villagers _________ the ancient communal house for the upcoming spring festival.", a: "repair", b: "repairs", c: "are repairing", d: "have repaired", correct: "C", exp: "Dấu hiệu 'Look!' chỉ hành động đang diễn ra tại thời điểm nói (Hiện tại tiếp diễn)." },
-        { type: "mcq", q: "We _________ our local community center many times to join charity volunteer activities.", a: "visit", b: "visits", c: "are visiting", d: "have visited", correct: "D", exp: "Dấu hiệu 'many times' biểu thị số lần trải nghiệm tính đến hiện tại (Hiện tại hoàn thành)." },
-        { type: "mcq", q: "My sister is extremely interested in volunteering; she _________ a local charity group right now.", a: "join", b: "joins", c: "is joining", d: "has joined", correct: "C", exp: "Dấu hiệu 'right now' báo hiệu hành động đang xảy ra tại thời điểm nói." },
-        { type: "mcq", q: "Our neighborhood committee always _________ useful workshops for teenagers on weekends.", a: "organize", b: "organizes", c: "are organizing", d: "have organized", correct: "B", exp: "Trạng từ tần suất 'always' diễn tả một lịch trình/thói quen cố định ở Hiện tại đơn." },
-        { type: "mcq", q: "Mark _________ as an active community helper in this metropolitan city for over three years.", a: "work", b: "works", c: "is working", d: "has worked", correct: "D", exp: "Dấu hiệu 'for over three years' chỉ hành động bắt đầu trong quá khứ kéo dài đến hiện tại." },
-        { type: "mcq", q: "Listen! The tour guide _________ the history of this traditional lacquerware village to the guests.", a: "explain", b: "explains", c: "is explaining", d: "has explained", correct: "C", exp: "Dấu hiệu 'Listen!' yêu cầu chia động từ ở thì Hiện tại tiếp diễn." },
-        { type: "mcq", q: "Every morning, the street sweepers _________ up early to keep the neighborhood paths clean.", a: "wake", b: "wakes", c: "are waking", d: "have waken", correct: "A", exp: "Dấu hiệu 'Every morning' và chủ ngữ số nhiều đi kèm với động từ nguyên mẫu ở Hiện tại đơn." },
-        { type: "mcq", q: "They _________ a new eco-friendly recycling program in the suburban area already.", a: "start", b: "starts", c: "are starting", d: "have started", correct: "D", exp: "Dấu hiệu 'already' báo hiệu hành động vừa hoàn thành (Hiện tại hoàn thành)." },
-        { type: "mcq", q: "At the moment, the city council _________ modern solar-powered lights on our streets.", a: "install", b: "installs", c: "are installing", d: "have installed", correct: "C", exp: "Dấu hiệu 'At the moment' báo hiệu thì Hiện tại tiếp diễn." },
-        { type: "mcq", q: "The local environment _________ significant improvements since the new recycling law was passed.", a: "see", b: "sees", c: "is seeing", d: "has seen", correct: "D", exp: "Cấu trúc 'since + mốc thời gian quá khứ' đòi hỏi mệnh đề chính chia ở Hiện tại hoàn thành." },
-        { type: "mcq", q: "Listen! Someone _________ at the community hall's door to register for the charity run.", a: "knock", b: "knocks", c: "is knocking", d: "has knocked", correct: "C", exp: "Hành động đang diễn ra tại thời điểm nói sau từ mệnh lệnh 'Listen!'." },
-        { type: "mcq", q: "The new public library _________ its doors to local residents at exactly 8:00 AM daily.", a: "open", b: "opens", c: "is opening", d: "has opened", correct: "B", exp: "Diễn tả thời gian biểu, lịch trình cố định của một tổ chức ở Hiện tại đơn." },
-        { type: "mcq", q: "I cannot talk to you right now because I _________ my presentation on teen pressure.", a: "prepare", b: "prepares", c: "is preparing", d: "am preparing", correct: "D", exp: "Ngữ cảnh 'right now' kết hợp với chủ ngữ 'I' chia thì Hiện tại tiếp diễn (am preparing)." },
-        { type: "mcq", q: "The local volunteers _________ any clean-up campaign in the public park yet.", a: "don't launch", b: "aren't launching", c: "haven't launched", d: "has launched", correct: "C", exp: "Dấu hiệu phủ định 'yet' dùng trong câu phủ định của thì Hiện tại hoàn thành với chủ ngữ số nhiều." },
-        { type: "mcq", q: "The shuttle bus to the busy downtown market _________ every 15 minutes on weekdays.", a: "run", b: "runs", c: "is running", d: "has run", correct: "B", exp: "Diễn tả tần suất chạy cố định của phương tiện công cộng ở Hiện tại đơn." },
-        { type: "mcq", q: "Currently, the local government _________ affordable housing projects for low-income families.", a: "design", b: "designs", c: "is designing", d: "has designed", correct: "C", exp: "Dấu hiệu 'Currently' báo hiệu hành động đang diễn ra tạm thời ở Hiện tại tiếp diễn." },
-        { type: "mcq", q: "You look completely exhausted! _________ you _________ stuck in the city traffic for hours?", a: "Do - get", b: "Are - getting", c: "Have - been getting", d: "Have - gotten", correct: "D", exp: "Hỏi về kết quả của một hành động trải nghiệm kéo dài từ quá khứ đến hiện tại." },
-        { type: "mcq", q: "She rarely _________ the metro because she enjoys cycling through the local green spaces.", a: "take", b: "takes", c: "is taking", d: "has taken", correct: "B", exp: "Trạng từ tần suất 'rarely' đi kèm chủ ngữ số ít chia ở thì Hiện tại đơn." },
-        { type: "mcq", q: "They _________ each other since they both participated in the youth leadership camp last year.", a: "know", b: "are knowing", c: "have known", d: "has known", correct: "C", exp: "Động từ trạng thái 'know' không chia tiếp diễn, đi với 'since' chia Hiện tại hoàn thành." },
-        { type: "mcq", q: "This historic craft village _________ thousands of international tourists annually.", a: "attract", b: "attracts", c: "is attracting", d: "has attracted", correct: "B", exp: "Diễn tả sự thật hiển nhiên hoặc đặc điểm cố định ở Hiện tại đơn." },
-        { type: "mcq", q: "Be careful! Those old structures are unsafe; the construction workers _________ them down.", a: "pull", b: "pulls", c: "are pulling", d: "have pulled", correct: "C", exp: "Cảnh báo nguy hiểm ngay lúc nói 'Be careful!' yêu cầu chia Hiện tại tiếp diễn." },
-        { type: "mcq", q: "Up to now, the community fund _________ thousands of dollars for local orphanages.", a: "raise", b: "raises", c: "is raising", d: "has raised", correct: "D", exp: "Dấu hiệu 'Up to now' (Cho đến nay) báo hiệu thì Hiện tại hoàn thành." },
-        { type: "mcq", q: "The traffic congestion in this metropolitan center _________ worse and worse this month.", a: "get", b: "gets", c: "is getting", d: "has gotten", correct: "C", exp: "Cấu trúc so sánh kép 'worse and worse' chỉ sự biến đổi xu hướng ở Hiện tại tiếp diễn." },
-        { type: "mcq", q: "Our school principal always _________ us to preserve our family's unique customs.", a: "encourage", b: "encourages", c: "is encouraging", d: "has encouraged", correct: "B", exp: "Trạng từ 'always' và chủ ngữ số ít chỉ thói quen/hành động thường xuyên ở Hiện tại đơn." },
-        { type: "mcq", q: "We _________ a healthy habit of walking to school, and we feel much stronger now.", a: "just form", b: "are just forming", c: "have just formed", d: "just forms", correct: "C", exp: "Dấu hiệu 'just' nhấn mạnh hành động vừa mới xảy ra xong ở Hiện tại hoàn thành." },
-        { type: "mcq", q: "Teenagers usually _________ up to successful people in their neighborhood as role models.", a: "look", b: "looks", c: "are looking", d: "have looked", correct: "A", exp: "Cụm động từ 'look up to' (kính trọng) ở Hiện tại đơn đi với chủ ngữ số nhiều." },
-        { type: "mcq", q: "Hurry up! The last train to the quiet suburban town _________ in exactly ten minutes.", a: "leave", b: "leaves", c: "is leaving", d: "has left", correct: "B", exp: "Lịch trình tàu xe cố định trong tương lai gần được chia ở thì Hiện tại đơn." },
-        { type: "mcq", q: "The community clinic _________ out of flu vaccines, so we need to order more now.", a: "run", b: "runs", c: "is running", d: "has run", correct: "D", exp: "Diễn tả trạng thái vừa hết sạch đồ, để lại hậu quả cần giải quyết ở hiện tại." },
-        { type: "mcq", q: "They _________ an interesting exhibition of traditional costumes at the museum right now.", a: "hold", b: "holds", c: "are holding", d: "have held", correct: "C", exp: "Dấu hiệu 'right now' báo hiệu hành động đang diễn ra tại thời điểm nói." },
-        { type: "mcq", q: "Look! Thick black smoke from those old vehicles _________ the city's atmosphere.", a: "pollute", b: "pollutes", c: "is polluting", d: "has polluted", correct: "C", exp: "Dấu hiệu 'Look!' báo hiệu hành động đang gây ảnh hưởng ngay trước mắt." },
-        { type: "mcq", q: "My grandfather _________ living in the city center because of the constant noise.", a: "dislikes", b: "is disliking", c: "has disliked", d: "don't like", correct: "A", exp: "Động từ chỉ cảm xúc tri giác 'dislike' chia ở dạng hiện tại đơn cố định." },
-        { type: "mcq", q: "Many urban residents _________ about the high cost of living in this city recently.", a: "complain", b: "complains", c: "are complaining", d: "have complained", correct: "D", exp: "Dấu hiệu 'recently' (gần đây) chỉ hành động trong thì Hiện tại hoàn thành." },
-        { type: "mcq", q: "At present, the workers _________ the broken pavements to make them safe for walkers.", a: "repair", b: "repairs", c: "are repairing", d: "have repaired", correct: "C", exp: "Dấu hiệu 'At present' chỉ hành động đang diễn ra tạm thời ở Hiện tại tiếp diễn." },
-        { type: "mcq", q: "My uncle _________ a famous silk workshop in Van Phuc village since 2015.", a: "run", b: "runs", c: "is running", d: "has run", correct: "D", exp: "Cấu trúc với 'since + mốc thời gian' dùng thì Hiện tại hoàn thành." },
+        // --- PART 1: Basic Vocabulary from Inventions Images (20 Questions) ---
+        { q: "1. This new _____ is very useful because it can clean the floor automatically.", options: ["A. vacuum cleaner", "B. document", "C. distance", "D. button"], correct: 0, hint: "Vacuum cleaner (n) = máy hút bụi (từ vựng số 64)." },
+        { q: "2. Please _____ your smartphone before the trip so the battery does not run out.", options: ["A. charge", "B. wipe away", "C. measure", "D. book"], correct: 0, hint: "Charge (v) = sạc pin (từ vựng số 13)." },
+        { q: "3. We can download a language learning _____ on our phones to study anywhere.", options: ["A. app", "B. furniture", "C. traffic", "D. stain"], correct: 0, hint: "App (n) = ứng dụng trên điện thoại (từ vựng số 6)." },
+        { q: "4. Sending emails is a fast and _____ way to communicate with friends far away.", options: ["A. convenient", "B. heavy", "C. difficult", "D. driverless"], correct: 0, hint: "Convenient (adj) = thuận tiện (từ vựng số 19)." },
+        { q: "5. Scientists do many experiments in a _____ before making a new product.", options: ["A. laboratory", "B. button", "C. flight", "D. stain"], correct: 0, hint: "Laboratory (n) = phòng thí nghiệm (từ vựng số 41)." },
+        { q: "6. A _____ car can drive by itself without a human driver.", options: ["A. driverless", "B. cheap", "C. heavy", "D. suitable"], correct: 0, hint: "Driverless (adj) = không người lái (từ vựng số 28)." },
+        { q: "7. You need to _____ new software on your computer before you can use it.", options: ["A. install", "B. wipe away", "C. book", "D. charge"], correct: 0, hint: "Install (v) = cài đặt (từ vựng số 38)." },
+        { q: "8. My new laptop is very _____ and easy to carry in my school bag.", options: ["A. light", "B. heavy", "C. expensive", "D. valuable"], correct: 0, hint: "Light (adj) = nhẹ ≠ heavy (nặng) (từ vựng số 44)." },
+        { q: "9. Who did _____ the telephone? - Alexander Graham Bell.", options: ["A. invent", "B. charge", "C. wipe away", "D. book"], correct: 0, hint: "Invent (v) = phát minh ra (từ vựng số 39)." },
+        { q: "10. Cloud _____ helps people save photos and files without using up phone memory.", options: ["A. storage space", "B. flight", "C. furniture", "D. stain"], correct: 0, hint: "Storage space (n) = dung lượng lưu trữ (từ vựng số 57)." },
+        { q: "11. Press this _____ to turn the machine on or off.", options: ["A. button", "B. distance", "C. flight", "D. traffic"], correct: 0, hint: "Button (n) = nút bấm (từ vựng số 12)." },
+        { q: "12. A smartphone is a smart _____ that many people use every day.", options: ["A. device", "B. furniture", "C. stain", "D. flight"], correct: 0, hint: "Device (n) = thiết bị (từ vựng số 23)." },
+        { q: "13. Can you _____ a train or flight ticket online for our holiday?", options: ["A. book", "B. wipe away", "C. charge", "D. install"], correct: 0, hint: "Book (v) = đặt trước (vé, phòng...) (từ vựng số 11)." },
+        { q: "14. The screen can _____ clear pictures and videos in bright sunlight.", options: ["A. display", "B. charge", "C. book", "D. wipe away"], correct: 0, hint: "Display (v) = hiển thị (từ vựng số 25)." },
+        { q: "15. This smart watch is too _____ for me to buy right now; I want a cheaper one.", options: ["A. expensive", "B. light", "C. convenient", "D. suitable"], correct: 0, hint: "Expensive (adj) = đắt ≠ cheap (rẻ) (từ vựng số 14)." },
+        { q: "16. Use a soft cloth to _____ the dust and dirt on the table.", options: ["A. wipe away", "B. invent", "C. install", "D. book"], correct: 0, hint: "Wipe away (v) = quét sạch, lau sạch (từ vựng số 68)." },
+        { q: "17. One big _____ of modern transport is that we can travel long distances quickly.", options: ["A. advantage", "B. stain", "C. button", "D. furniture"], correct: 0, hint: "Advantage (n) = lợi thế (từ vựng số 3)." },
+        { q: "18. Engineers are trying to _____ a better battery that lasts for two days.", options: ["A. develop", "B. wipe away", "C. book", "D. charge"], correct: 0, hint: "Develop (v) = phát triển (từ vựng số 22)." },
+        { q: "19. The new facial _____ system on this phone can unlock the screen in one second.", options: ["A. recognise", "B. stain", "C. furniture", "D. flight"], correct: 0, hint: "Recognise (v) = nhận ra (từ vựng số 50)." },
+        { q: "20. _____ modern technology, students can learn online from almost anywhere.", options: ["A. Thanks to", "B. Expensive", "C. Heavy", "D. Stain"], correct: 0, hint: "Thanks to = nhờ vào (từ vựng số 60)." },
 
-        // ==========================================
-        // PART 2: VOCABULARY CHECK
-        // SECTION A: MULTIPLE CHOICE (Questions 36 - 50)
-        // ==========================================
-        { type: "mcq", q: "What is the English word for 'Thợ thủ công'?", a: "craftsman", b: "dweller", c: "ancestor", d: "pioneer", correct: "A", exp: "craftsman (Danh từ): Thợ thủ công, người làm đồ nghệ thuật bằng tay." },
-        { type: "mcq", q: "Which word means 'Quà lưu niệm'?", a: "skyscraper", b: "souvenir", c: "facility", d: "lifestyle", correct: "B", exp: "souvenir (Danh từ): Vật kỷ niệm mua khi đi du lịch hoặc tham quan." },
-        { type: "mcq", q: "What is the correct English term for 'Xưởng, phân xưởng'?", a: "weave", b: "sculpture", c: "workshop", d: "canvas", correct: "C", exp: "workshop (Danh từ): Xưởng sản xuất thủ công hoặc nơi thực hành tập thể." },
-        { type: "mcq", q: "Which phrasal verb means 'Từ chối (lời mời, đề nghị)'?", a: "find out", b: "look up", c: "pass down", d: "turn down", correct: "D", exp: "turn down (Cụm động từ): Từ chối một lời đề nghị, lời mời hoặc hạ âm lượng." },
-        { type: "mcq", q: "Choose the word that means 'Giá cả phải chăng, vừa túi tiền'.", a: "metropolitan", b: "crowded", c: "affordable", d: "ancient", correct: "C", exp: "affordable (Tính từ): Giá cả phải chăng, không quá đắt đỏ." },
-        { type: "mcq", q: "Select the correct word for 'Bị tắc nghẽn, kẹt cứng (giao thông)'.", a: "modern", b: "congested", c: "original", d: "suburban", correct: "B", exp: "congested (Tính từ): Bị nghẽn, bị kẹt (thường dùng cho đường sá giao thông)." },
-        { type: "mcq", q: "Which term refers to the central part or commercial center of a town or city?", a: "green space", b: "public park", c: "downtown", d: "suburb", correct: "C", exp: "downtown (Danh từ/Tính từ): Khu vực trung tâm thành phố, trung tâm thương mại sầm uất." },
-        { type: "mcq", q: "What is the English word for 'Thuộc vùng ngoại ô'?", a: "metropolitan", b: "rural", c: "suburban", d: "local", correct: "C", exp: "suburban (Tính từ): Thuộc vùng rìa thành phố, vùng ngoại ô yên tĩnh." },
-        { type: "mcq", q: "Which phrasal verb means 'Kính trọng, khâm phục ai đó'?", a: "get on with", b: "look up to", c: "run out of", d: "pull down", correct: "B", exp: "look up to (Cụm động từ): Ngưỡng mộ, kính trọng thế hệ đi trước." },
-        { type: "mcq", q: "What phrasal verb is used for 'Làm cho ai đó vui lên'?", a: "pass down", b: "look up", c: "cheer up", d: "find out", correct: "C", exp: "cheer up (Cụm động từ): Động viên làm cho ai đó phấn chấn, vui vẻ trở lại." },
-        { type: "mcq", q: "What is the English word for 'Bực bội, nản lòng'?", a: "frustrated", b: "relaxed", c: "confident", d: "delighted", correct: "A", exp: "frustrated (Tính từ): Bực bội, nản lòng vì không giải quyết được vấn đề." },
-        { type: "mcq", q: "Which term refers to the period of time when a person is developing into an adult?", a: "childhood", b: "adolescence", c: "ad adulthood", d: "generation", correct: "B", exp: "adolescence (Danh từ): Giai đoạn tuổi dậy thì, tuổi vị thành niên." },
-        { type: "mcq", q: "What is the correct word for 'Sự hướng dẫn, chỉ dẫn'?", a: "attraction", b: "guidance", c: "handicraft", d: "pressure", correct: "B", exp: "guidance (Danh từ): Sự chỉ đạo, tư vấn định hướng từ người có kinh nghiệm." },
-        { type: "mcq", q: "Choose the word that means 'Bảo tồn, giữ gìn':", a: "destroy", b: "damage", c: "modernise", d: "preserve", correct: "D", exp: "preserve (Động từ): Giữ gìn, bảo tồn giá trị di sản văn hóa truyền thống." },
-        { type: "mcq", q: "What is the term for 'Thế hệ'?", a: "artisan", b: "generation", c: "volunteer", d: "population", correct: "B", exp: "generation (Danh từ): Tập hợp những người sinh ra cùng một thời kỳ, thế hệ." },
-
-        // ==========================================
-        // SECTION B: WRITTEN SPELLING (Questions 51 - 65)
-        // ==========================================
-        { type: "written", q: "Fill in the missing letters to complete the noun meaning 'Thợ thủ công':<br>c _ _ _ _ _ _ _ _", correct: "craftsman", exp: "Đáp án đúng là 'craftsman' (thợ thủ công)." },
-        { type: "written", q: "Fill in the missing letters to complete the noun meaning 'Quà lưu niệm':<br>s _ _ _ _ _ _ _", correct: "souvenir", exp: "Đáp án đúng là 'souvenir' (quà lưu niệm)." },
-        { type: "written", q: "Fill in the missing letters to complete the noun meaning 'Xưởng, phân xưởng':<br>w _ _ _ _ _ _ _", correct: "workshop", exp: "Đáp án đúng là 'workshop' (phân xưởng)." },
-        { type: "written", q: "Fill in the missing letters to complete the phrasal verb meaning 'Từ chối':<br>t _ _ _   d _ _ _", correct: "turn down", exp: "Đáp án đúng là 'turn down' (từ chối lời mời)." },
-        { type: "written", q: "Fill in the missing letters to complete the adjective meaning 'Giá cả phải chăng':<br>a _ _ _ _ _ _ _ _ _", correct: "affordable", exp: "Đáp án đúng là 'affordable' (giá cả phải chăng)." },
-        { type: "written", q: "Fill in the missing letters to complete the adjective meaning 'Bị tắc nghẽn':<br>c _ _ _ _ _ _ _ _", correct: "congested", exp: "Đáp án đúng là 'congested' (tắc nghẽn)." },
-        { type: "written", q: "Fill in the missing letters to complete the noun meaning 'Trung tâm thành phố':<br>d _ _ _ _ _ _ _", correct: "downtown", exp: "Đáp án đúng là 'downtown' (trung tâm thành phố)." },
-        { type: "written", q: "Fill in the missing letters to complete the adjective meaning 'Thuộc vùng ngoại ô':<br>s _ _ _ _ _ _ _", correct: "suburban", exp: "Đáp án đúng là 'suburban' (thuộc vùng ngoại ô)." },
-        { type: "written", q: "Fill in the missing letters to complete the phrasal verb meaning 'Kính trọng, khâm phục':<br>l _ _ _   u _   t _", correct: "look up to", exp: "Đáp án đúng là 'look up to' (kính trọng ai đó)." },
-        { type: "written", q: "Fill in the missing letters to complete the phrasal verb meaning 'Làm cho vui lên':<br>c _ _ _ _   u _", correct: "cheer up", exp: "Đáp án đúng là 'cheer up' (làm cho vui tươi lên)." },
-        { type: "written", q: "Fill in the missing letters to complete the adjective meaning 'Bực bội, nản lòng':<br>f _ _ _ _ _ _ _ _ _ _", correct: "frustrated", exp: "Đáp án đúng là 'frustrated' (bực bội nản lòng)." },
-        { type: "written", q: "Fill in the missing letters to complete the noun meaning 'Tuổi vị thành niên':<br>a _ _ _ _ _ _ _ _ _ _ _", correct: "adolescence", exp: "Đáp án đúng là 'adolescence' (tuổi vị thành niên)." },
-        { type: "written", q: "Fill in the missing letters to complete the noun meaning 'Sự hướng dẫn, chỉ dẫn':<br>g _ _ _ _ _ _ _", correct: "guidance", exp: "Đáp án đúng là 'guidance' (sự hướng dẫn)." },
-        { type: "written", q: "Fill in the missing letters to complete the verb meaning 'Bảo tồn, giữ gìn':<br>p _ _ _ _ _ _ _", correct: "preserve", exp: "Đáp án đúng là 'preserve' (bảo tồn, bảo vệ)." },
-        { type: "written", q: "Fill in the missing letters to complete the noun meaning 'Thế hệ':<br>g _ _ _ _ _ _ _ _ _", correct: "generation", exp: "Đáp án đúng là 'generation' (thế hệ)." }
+        // --- PART 2: Basic Present Perfect (20 Questions) ---
+        { q: "21. I _____ this new learning app on my smartphone.", options: ["A. have installed", "B. installed", "C. am installing", "D. install"], correct: 0, hint: "Thì hiện tại hoàn thành với chủ ngữ 'I': have + V3/ed (have installed)." },
+        { q: "22. She _____ her laptop battery, so it is ready to use now.", options: ["A. has charged", "B. charged", "C. is charging", "D. charges"], correct: 0, hint: "Chủ ngữ số ít 'She' + has + V-ed (has charged) với kết quả ở hiện tại." },
+        { q: "23. They _____ three new smart devices in the laboratory this week.", options: ["A. have developed", "B. developed", "C. are developing", "D. develop"], correct: 0, hint: "'This week' chưa kết thúc -> dùng hiện tại hoàn thành: have developed." },
+        { q: "24. Have you ever _____ a driverless car?", options: ["A. seen", "B. saw", "C. see", "D. seeing"], correct: 0, hint: "Câu hỏi trải nghiệm với 'ever' dùng hiện tại hoàn thành: Have + S + V3 (seen)?" },
+        { q: "25. My brother _____ his new smartphone yet.", options: ["A. hasn't bought", "B. didn't buy", "C. isn't buying", "D. doesn't buy"], correct: 0, hint: "Dấu hiệu 'yet' cuối câu phủ định -> dùng hiện tại hoàn thành (hasn't bought)." },
+        { q: "26. We _____ our flight tickets for next month's trip.", options: ["A. have already booked", "B. already book", "C. are already booking", "D. already booked"], correct: 0, hint: "'Already' thường đứng giữa trợ động từ và động từ chính trong hiện tại hoàn thành (have already booked)." },
+        { q: "27. He _____ this computer for five years.", options: ["A. has had", "B. had", "C. has", "D. is having"], correct: 0, hint: "'For five years' chỉ khoảng thời gian kéo dài đến hiện tại -> has had." },
+        { q: "28. I have known how to use this software _____ last year.", options: ["A. since", "B. for", "C. ago", "D. in"], correct: 0, hint: "'Since + mốc thời gian' (last year) dùng với thì hiện tại hoàn thành." },
+        { q: "29. The robot _____ the room, so the floor is very clean now.", options: ["A. has just cleaned", "B. just cleans", "C. is just cleaning", "D. just clean"], correct: 0, hint: "'Just' chỉ hành động vừa mới xảy ra -> has just cleaned." },
+        { q: "30. _____ your teacher shown you how to use the 3D printer yet?", options: ["A. Has", "B. Have", "C. Did", "D. Is"], correct: 0, hint: "Chủ ngữ 'your teacher' (số ít) + 'yet' -> bắt đầu câu hỏi bằng 'Has'." },
+        { q: "31. We have used this vacuum cleaner _____ two months.", options: ["A. for", "B. since", "C. ago", "D. at"], correct: 0, hint: "'For + khoảng thời gian' (two months) dùng với thì hiện tại hoàn thành." },
+        { q: "32. They _____ any new software since January.", options: ["A. haven't installed", "B. didn't install", "C. don't install", "D. aren't installing"], correct: 0, hint: "'Since January' + phủ định hiện tại hoàn thành với 'They' -> haven't installed." },
+        { q: "33. Has Nam _____ his homework on the computer yet?", options: ["A. finished", "B. finish", "C. finishing", "D. finishes"], correct: 0, hint: "Cấu trúc câu hỏi hiện tại hoàn thành: Has + S + V3/ed (finished)?" },
+        { q: "34. I have _____ visited a modern science laboratory before.", options: ["A. never", "B. yesterday", "C. ago", "D. last week"], correct: 0, hint: "'Never' thường dùng trong câu khẳng định mang nghĩa phủ định ở thì hiện tại hoàn thành." },
+        { q: "35. How many useful apps _____ you downloaded on your phone?", options: ["A. have", "B. has", "C. did", "D. are"], correct: 0, hint: "Chủ ngữ 'you' ở thì hiện tại hoàn thành -> dùng trợ động từ 'have'." },
+        { q: "36. Technology _____ the way people communicate over the last ten years.", options: ["A. has changed", "B. changed", "C. is changing", "D. changes"], correct: 0, hint: "'Over the last ten years' chỉ sự thay đổi đến hiện tại -> has changed." },
+        { q: "37. She hasn't _____ the stain off her shirt yet.", options: ["A. wiped", "B. wipe", "C. wiping", "D. wipes"], correct: 0, hint: "Sau 'hasn't' và có 'yet' -> dùng động từ phân từ hai (wiped)." },
+        { q: "38. My classmates and I _____ a great project on smart devices recently.", options: ["A. have made", "B. made", "C. are making", "D. make"], correct: 0, hint: "'Recently' (gần đây) là dấu hiệu phổ biến của thì hiện tại hoàn thành (have made)." },
+        { q: "39. Have the students _____ the new words from Unit 5?", options: ["A. learnt", "B. learn", "C. learning", "D. learns"], correct: 0, hint: "Câu hỏi với 'Have + S + V3/ed' -> learnt (hoặc learned)." },
+        { q: "40. This is the best device I _____ used.", options: ["A. have ever", "B. ever", "C. am ever", "D. do ever"], correct: 0, hint: "Cấu trúc 'This is the best/first time + S + have/has + ever + V3/ed' -> have ever." }
     ];
 
     let currentQuestionIndex = 0;
     let globalScore = 0;
-    let userAnswers = [];
-    let timeLimitBase = 50;
-    let countdownInterval = null;
-    let timeRemaining = 50;
-    let bonusRoundCount = 0;
-    
-    let activeDoubleScore = false;
-    let activeNoTimer = false;
-    let lifelines = { fiftyFifty: 1, doubleScore: 1, noTimer: 1 };
+    let userLives = 5;
+    let currentGameState = "playing";
+    let userAnswersLog = [];
+    let grammarHintsCount = 3;
+    let activeCorrectIndex = 0;
 
-    let cardPositions = []; 
-    const defaultGrid = [
-        { t: 10, l: 15 }, { t: 10, l: 185 }, { t: 10, l: 355 },
-        { t: 200, l: 100 }, { t: 200, l: 270 }
-    ];
+    const canvas = document.getElementById("laser-canvas");
+    const ctx = canvas.getContext("2d");
+    const questionPrompt = document.getElementById("question-prompt");
+    const mcqOptionsContainer = document.getElementById("mcq-options");
+    const currentQNum = document.getElementById("current-q-num");
+    const totalQNum = document.getElementById("total-q-num");
+    const scoreDisplay = document.getElementById("score-display");
+    const livesDisplay = document.getElementById("lives-display");
+    const statusMessage = document.getElementById("status-message");
+    const nextBtn = document.getElementById("next-btn");
 
     const introScreen = document.getElementById("intro-screen");
     const gameScreen = document.getElementById("game-screen");
-    const bonusScreen = document.getElementById("bonus-screen");
     const resultScreen = document.getElementById("result-screen");
     const historyScreen = document.getElementById("history-screen");
+
+    const finalScoreDisplay = document.getElementById("final-score");
+    const rewardLevel = document.getElementById("reward-level");
+    const historyList = document.getElementById("history-list");
+    const playerShip = document.getElementById("player-ship");
+
+    totalQNum.innerText = quizData.length;
+
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
 
     function startGame() {
         introScreen.classList.remove("active-screen");
         gameScreen.classList.add("active-screen");
+        resultScreen.classList.remove("active-screen");
+        historyScreen.classList.remove("active-screen");
+        userLives = 5;
+        grammarHintsCount = 3;
         currentQuestionIndex = 0;
         globalScore = 0;
-        userAnswers = [];
-        lifelines = { fiftyFifty: 1, doubleScore: 1, noTimer: 1 };
-        updateScoreDisplay();
+        userAnswersLog = [];
+        scoreDisplay.innerText = globalScore;
+        document.getElementById("count-hint").innerText = grammarHintsCount;
+        updateLivesUI();
         loadQuestion();
     }
 
-    function updateScoreDisplay() {
-        document.getElementById("score-display").textContent = globalScore;
-    }
-
-    function syncLifelineButtonsState() {
-        const item = quizData[currentQuestionIndex];
-        const text5050Btn = document.getElementById("text-5050");
-        
-        if (item.type === "written") {
-            text5050Btn.textContent = "Gợi ý Chữ";
-        } else {
-            text5050Btn.textContent = "50:50";
-        }
-
-        document.getElementById("ll-5050").disabled = (lifelines.fiftyFifty <= 0);
-        document.getElementById("count-5050").textContent = lifelines.fiftyFifty;
-
-        document.getElementById("ll-double").disabled = (lifelines.doubleScore <= 0 || activeDoubleScore);
-        document.getElementById("count-double").textContent = lifelines.doubleScore;
-
-        document.getElementById("ll-notimer").disabled = (lifelines.noTimer <= 0 || activeNoTimer);
-        document.getElementById("count-notimer").textContent = lifelines.noTimer;
+    function updateLivesUI() {
+        let hearts = "";
+        for (let i = 0; i < userLives; i++) hearts += "❤️";
+        if (hearts === "") hearts = "❌ ĐÃ HẾT MẠNG";
+        livesDisplay.innerHTML = `Mạng: <span class="heart-icon">${hearts}</span>`;
     }
 
     function loadQuestion() {
-        if (currentQuestionIndex >= quizData.length) {
-            endGame();
-            return;
+        currentGameState = "playing";
+        nextBtn.style.display = "none";
+        statusMessage.innerHTML = "";
+        mcqOptionsContainer.innerHTML = "";
+        
+        playerShip.style.transform = "rotate(0deg)";
+        currentQNum.innerText = currentQuestionIndex + 1;
+        let currentQ = quizData[currentQuestionIndex];
+
+        questionPrompt.innerHTML = currentQ.q;
+
+        // Strip prefix letters (A., B., C., D.) from options before shuffling
+        let rawOptions = currentQ.options.map(opt => opt.replace(/^[A-D]\.\s*/, ''));
+        
+        let optionObjs = rawOptions.map((text, idx) => ({
+            text: text,
+            isCorrect: (idx === currentQ.correct)
+        }));
+
+        // Shuffle options randomly (Fisher-Yates)
+        for (let i = optionObjs.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [optionObjs[i], optionObjs[j]] = [optionObjs[j], optionObjs[i]];
         }
 
-        document.body.className = "";
-        document.getElementById("status-message").innerHTML = "";
-        document.getElementById("next-btn").style.display = "none";
-        
-        activeDoubleScore = false;
-        activeNoTimer = false;
-        timeLimitBase = 50;
-        timeRemaining = timeLimitBase;
+        const letters = ["A", "B", "C", "D"];
+        optionObjs.forEach((obj, index) => {
+            if (obj.isCorrect) {
+                activeCorrectIndex = index;
+            }
+            const btn = document.createElement("button");
+            btn.className = "mcq-btn";
+            btn.innerText = `${letters[index]}. ${obj.text}`;
+            btn.onclick = () => handleOptionClick(index, btn);
+            mcqOptionsContainer.appendChild(btn);
+        });
 
-        document.getElementById("current-q-num").textContent = currentQuestionIndex + 1;
-        
-        syncLifelineButtonsState();
+        document.getElementById("ll-hint").disabled = (grammarHintsCount <= 0);
+    }
 
-        const currentItem = quizData[currentQuestionIndex];
-        document.getElementById("question-text").innerHTML = `<strong>${currentItem.q}</strong>`;
+    function handleOptionClick(selectedIndex, clickedBtn) {
+        if (currentGameState !== "playing") return;
+        currentGameState = "finished";
 
-        const zone = document.getElementById("answers-zone");
-        zone.innerHTML = "";
+        let currentQ = quizData[currentQuestionIndex];
+        let isCorrect = (selectedIndex === activeCorrectIndex);
 
-        if (currentItem.type === "mcq") {
-            const grid = document.createElement("div");
-            grid.className = "options-grid";
-            
-            const options = ["A", "B", "C", "D"];
-            options.forEach(opt => {
-                const key = opt.toLowerCase();
-                const text = currentItem[key];
+        const allBtns = mcqOptionsContainer.querySelectorAll(".mcq-btn");
+        allBtns.forEach(btn => btn.disabled = true);
+
+        fireArcadeLaser(clickedBtn, isCorrect, () => {
+            userAnswersLog.push({
+                qIndex: currentQuestionIndex,
+                selectedText: clickedBtn.innerText,
+                correctText: allBtns[activeCorrectIndex].innerText,
+                isCorrect: isCorrect
+            });
+
+            if (isCorrect) {
+                clickedBtn.classList.add("correct-choice");
+                let gainedPoints = 100;
+                globalScore += gainedPoints;
+                scoreDisplay.innerText = globalScore;
+                statusMessage.innerHTML = `<span style='color: var(--correct-color)'>THÀNH CÔNG: Câu trả lời rất chính xác! +${gainedPoints} Điểm. 🎉</span>`;
+            } else {
+                clickedBtn.classList.add("wrong-choice");
+                allBtns[activeCorrectIndex].classList.add("correct-choice");
+                userLives--;
+                updateLivesUI();
+                statusMessage.innerHTML = `<span style='color: var(--wrong-color)'>THẤT BẠI: Chưa đúng! Đáp án chuẩn: "${allBtns[activeCorrectIndex].innerText}".</span>`;
                 
-                const btn = document.createElement("button");
-                btn.className = "option-btn";
-                btn.id = `opt-${opt}`;
-                btn.onclick = () => selectMcqAnswer(opt, btn);
-                btn.innerHTML = `<span class="option-prefix">${opt}.</span> <span class="opt-text-val">${text}</span>`;
-                grid.appendChild(btn);
-            });
-            zone.appendChild(grid);
-        } else {
-            const wrap = document.createElement("div");
-            wrap.className = "written-container";
-            wrap.innerHTML = `
-                <input type="text" id="write-input" class="written-input" placeholder="Nhập đáp án từ viết tay..." autocomplete="off">
-                <br><br>
-                <button class="control-btn blue" id="submit-written-btn" onclick="submitWrittenAnswer()">Xác Nhận Kết Quả</button>
-            `;
-            zone.appendChild(wrap);
-
-            document.getElementById("write-input").addEventListener("keyup", function(event) {
-                if (event.key === "Enter") {
-                    submitWrittenAnswer();
+                if (userLives <= 0) {
+                    setTimeout(() => { handleGameOverLoss(); }, 1500);
+                    return;
                 }
-            });
-        }
-
-        startTimer();
+            }
+            nextBtn.style.display = "inline-block";
+        });
     }
 
-    function startTimer() {
-        clearInterval(countdownInterval);
-        const bar = document.getElementById("timer-bar");
-        const txt = document.getElementById("countdown-text");
+    function handleGameOverLoss() {
+        currentGameState = "finished";
+        statusMessage.innerHTML = "<span style='color:var(--wrong-color)'>Phi thuyền cạn kiệt năng lượng! Đang chuyển đến bảng tổng kết...</span>";
+        setTimeout(() => { showFinalResults(); }, 2000);
+    }
 
-        function refreshVisuals() {
-            if (activeNoTimer) {
-                txt.textContent = "Chậm Giờ";
-                txt.className = "";
-                bar.style.width = "100%";
-                return;
-            }
+    function useGrammarHint() {
+        if (grammarHintsCount <= 0 || currentGameState !== "playing") return;
+        grammarHintsCount--;
+        document.getElementById("count-hint").innerText = grammarHintsCount;
+        document.getElementById("ll-hint").disabled = (grammarHintsCount <= 0);
+        statusMessage.innerHTML = `<span style='color: #ffeb3b;'>💡 GỢI Ý: ${quizData[currentQuestionIndex].hint}</span>`;
+    }
 
-            let pct = (timeRemaining / timeLimitBase) * 100;
-            bar.style.width = pct + "%";
-            txt.textContent = timeRemaining + "s";
+    function fireArcadeLaser(targetElement, isCorrectResult, callback) {
+        const shipRect = playerShip.getBoundingClientRect();
+        const targetRect = targetElement.getBoundingClientRect();
 
-            if (timeRemaining > 20) {
-                txt.className = "";
-                document.body.className = "";
-            } else if (timeRemaining > 8) {
-                txt.className = "warning";
-                document.body.className = "";
+        const startX = shipRect.left + shipRect.width / 2;
+        const startY = shipRect.top + shipRect.height / 2;
+        const endX = targetRect.left + targetRect.width / 2;
+        const endY = targetRect.top + targetRect.height / 2;
+
+        const angleRad = Math.atan2(endY - startY, endX - startX);
+        const angleDeg = angleRad * (180 / Math.PI) + 90;
+
+        playerShip.style.transform = `rotate(${angleDeg}deg)`;
+
+        let laserProgress = 0;
+        function drawLaserBeam() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (laserProgress < 1) {
+                laserProgress += 0.25;
+                let currentX = startX + (endX - startX) * laserProgress;
+                let currentY = startY + (endY - startY) * laserProgress;
+
+                ctx.beginPath();
+                ctx.strokeStyle = isCorrectResult ? "#00fff0" : "#ff4b5c";
+                ctx.lineWidth = 5;
+                ctx.moveTo(startX, startY);
+                ctx.lineTo(currentX, currentY);
+                ctx.stroke();
+
+                requestAnimationFrame(drawLaserBeam);
             } else {
-                txt.className = "panic";
-                document.body.className = "panic-mode";
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                callback();
             }
         }
-
-        refreshVisuals();
-
-        countdownInterval = setInterval(() => {
-            if (!activeNoTimer) {
-                timeRemaining--;
-                if (timeRemaining <= 0) {
-                    timeRemaining = 0;
-                    refreshVisuals();
-                    clearInterval(countdownInterval);
-                    timeoutTrigger();
-                } else {
-                    refreshVisuals();
-                }
-            }
-        }, 1000);
-    }
-
-    function calculateScoreWithTimeBonus() {
-        let baseScore = 100;
-        let timeBonus = 0;
-
-        if (activeNoTimer) {
-            timeBonus = Math.round(timeRemaining / 2);
-        } else {
-            timeBonus = timeRemaining;
-        }
-
-        let totalForQuestion = baseScore + timeBonus;
-        if (activeDoubleScore) {
-            totalForQuestion *= 2;
-        }
-        return totalForQuestion;
-    }
-
-    function lockAllInputs() {
-        clearInterval(countdownInterval);
-        const mcqButtons = document.querySelectorAll(".option-btn");
-        mcqButtons.forEach(b => b.disabled = true);
-
-        const wrInput = document.getElementById("write-input");
-        if (wrInput) wrInput.disabled = true;
-
-        const wrBtn = document.getElementById("submit-written-btn");
-        if (wrBtn) wrBtn.disabled = true;
-
-        document.getElementById("ll-5050").disabled = true;
-        document.getElementById("ll-double").disabled = true;
-        document.getElementById("ll-notimer").disabled = true;
-    }
-
-    function use5050() {
-        if (lifelines.fiftyFifty <= 0) return;
-        
-        const currentItem = quizData[currentQuestionIndex];
-        
-        if (currentItem.type === "mcq") {
-            lifelines.fiftyFifty--;
-            const correctOpt = currentItem.correct; 
-            const list = ["A", "B", "C", "D"].filter(x => x !== correctOpt);
-            
-            for (let i = 0; i < 2; i++) {
-                const indexToKill = Math.floor(Math.random() * list.length);
-                const targeted = list.splice(indexToKill, 1)[0];
-                const btn = document.getElementById(`opt-${targeted}`);
-                if (btn) {
-                    btn.style.opacity = "0.2";
-                    btn.disabled = true;
-                }
-            }
-        } else {
-            lifelines.fiftyFifty--;
-            const correctWord = currentItem.correct.trim();
-            let hint = "";
-            if (correctWord.length <= 5) {
-                hint = correctWord.substring(0, 1) + " " + "_ ".repeat(correctWord.length - 1);
-            } else {
-                hint = correctWord.substring(0, 2) + " " + "_ ".repeat(correctWord.length - 2);
-            }
-            document.getElementById("status-message").innerHTML = `<span style="color:var(--accent-color);">💡 Gợi ý: ${hint.trim()}</span>`;
-        }
-        syncLifelineButtonsState();
-    }
-
-    function useDoubleScore() {
-        if (lifelines.doubleScore <= 0 || activeDoubleScore) return;
-        lifelines.doubleScore--;
-        activeDoubleScore = true;
-        document.getElementById("status-message").innerHTML = "🚀 Kích hoạt nhân đôi điểm cho câu hỏi hiện tại!";
-        syncLifelineButtonsState();
-    }
-
-    function useNoTimer() {
-        if (lifelines.noTimer <= 0 || activeNoTimer) return;
-        lifelines.noTimer--;
-        activeNoTimer = true;
-        
-        document.getElementById("countdown-text").textContent = "Chậm Giờ";
-        document.getElementById("countdown-text").className = "";
-        document.getElementById("timer-bar").style.width = "100%";
-        document.body.className = "";
-        syncLifelineButtonsState();
-    }
-
-    function selectMcqAnswer(choice, btn) {
-        lockAllInputs();
-        const currentItem = quizData[currentQuestionIndex];
-        const isCorrect = (choice === currentItem.correct);
-
-        userAnswers.push({ qIndex: currentQuestionIndex, userChoice: choice, isCorrect: isCorrect });
-
-        if (isCorrect) {
-            btn.classList.add("correct");
-            let earned = calculateScoreWithTimeBonus();
-            globalScore += earned;
-            updateScoreDisplay();
-            document.getElementById("status-message").innerHTML = `<span style="color:var(--correct-color);">✔ CHÍNH XÁC! (+${earned} điểm tính cả thời gian)</span>`;
-        } else {
-            btn.classList.add("wrong");
-            const rightBtn = document.getElementById(`opt-${currentItem.correct}`);
-            if (rightBtn) rightBtn.classList.add("correct");
-            document.getElementById("status-message").innerHTML = `<span style="color:var(--wrong-color);">✘ CHƯA CHÍNH XÁC! Vui lòng xem giải thích bên dưới.</span>`;
-        }
-        document.getElementById("next-btn").style.display = "inline-block";
-    }
-
-    function submitWrittenAnswer() {
-        const inputField = document.getElementById("write-input");
-        if (!inputField) return;
-        
-        let val = inputField.value.trim().toLowerCase();
-        if (!val) return;
-
-        lockAllInputs();
-        const currentItem = quizData[currentQuestionIndex];
-        const targetWord = currentItem.correct.trim().toLowerCase();
-        const isCorrect = (val === targetWord);
-
-        userAnswers.push({ qIndex: currentQuestionIndex, userChoice: inputField.value, isCorrect: isCorrect });
-
-        if (isCorrect) {
-            inputField.style.borderColor = "var(--correct-color)";
-            inputField.style.boxShadow = "0 0 15px var(--correct-color)";
-            let earned = calculateScoreWithTimeBonus();
-            globalScore += earned;
-            updateScoreDisplay();
-            document.getElementById("status-message").innerHTML = `<span style="color:var(--correct-color);">✔ CHÍNH XÁC! (+${earned} điểm tính cả thời gian)</span>`;
-        } else {
-            inputField.style.borderColor = "var(--wrong-color)";
-            inputField.style.boxShadow = "0 0 15px var(--wrong-color)";
-            document.getElementById("status-message").innerHTML = `<span style="color:var(--wrong-color);">✘ CHƯA CHÍNH XÁC! Đáp án đúng là: <strong>${currentItem.correct}</strong></span>`;
-        }
-        document.getElementById("next-btn").style.display = "inline-block";
-    }
-
-    function timeoutTrigger() {
-        lockAllInputs();
-        const currentItem = quizData[currentQuestionIndex];
-        userAnswers.push({ qIndex: currentQuestionIndex, userChoice: "Hết giờ", isCorrect: false });
-
-        if (currentItem.type === "mcq") {
-            const rightBtn = document.getElementById(`opt-${currentItem.correct}`);
-            if (rightBtn) rightBtn.classList.add("correct");
-        }
-        document.getElementById("status-message").innerHTML = `<span style="color:var(--wrong-color);">⏰ HẾT GIỜ!</span>`;
-        document.getElementById("next-btn").style.display = "inline-block";
+        drawLaserBeam();
     }
 
     function nextQuestion() {
         currentQuestionIndex++;
-        if (currentQuestionIndex > 0 && currentQuestionIndex % 3 === 0 && currentQuestionIndex < quizData.length) {
-            openBonusRound();
-        } else {
+        if (currentQuestionIndex < quizData.length && userLives > 0) {
             loadQuestion();
+        } else {
+            showFinalResults();
         }
     }
 
-    /* VÒNG THƯỞNG HỘP QUÀ */
-    function openBonusRound() {
-        bonusRoundCount++;
+    function showFinalResults() {
+        introScreen.classList.remove("active-screen");
         gameScreen.classList.remove("active-screen");
-        bonusScreen.classList.add("active-screen");
-
-        document.getElementById("bonus-instructions").textContent = "🎁 ĐANG SẮP XẾP LÁ BÀI...";
-        document.getElementById("bonus-status").textContent = "";
-
-        const rewardsPool = ["+100 Điểm", "+200 Điểm", "+1 Lượt Hỗ Trợ", "+1 Lượt x2 Điểm", "+1 Lượt Chậm Giờ"];
-        rewardsPool.sort(() => Math.random() - 0.5);
-
-        cardPositions = [0, 1, 2, 3, 4];
-
-        for (let i = 0; i < 5; i++) {
-            const slot = document.getElementById(`card-${i}`);
-            slot.className = "card-slot face-up disabled"; 
-            slot.style.top = defaultGrid[i].t + "px";
-            slot.style.left = defaultGrid[i].l + "px";
-            
-            const backNode = document.getElementById(`cb-${i}`);
-            backNode.textContent = rewardsPool[i];
-            backNode.dataset.rewardType = rewardsPool[i];
-        }
-
-        setTimeout(() => {
-            document.getElementById("bonus-instructions").textContent = "⚡ HÃY GHI NHỚ VỊ TRÍ TRONG 3 GIÂY!";
-            setTimeout(() => {
-                for (let i = 0; i < 5; i++) {
-                    document.getElementById(`card-${i}`).className = "card-slot face-down disabled";
-                }
-                document.getElementById("bonus-instructions").textContent = "🌀 HỆ THỐNG ĐANG XÁO TRỘN VỊ TRÍ THÈ BÀI (7 GIÂY)...";
-                runShuffleCycles(0, 14); 
-            }, 3000);
-        }, 1000);
-    }
-
-    function runShuffleCycles(currentCycle, totalCycles) {
-        if (currentCycle >= totalCycles) {
-            setTimeout(() => {
-                document.getElementById("bonus-instructions").textContent = "👉 MỜI LỰA CHỌN 1 LÁ BÀI MAY MẮN!";
-                for (let i = 0; i < 5; i++) {
-                    const slot = document.getElementById(`card-${i}`);
-                    slot.classList.remove("disabled");
-                    slot.classList.add("highlight-ready");
-                }
-            }, 500);
-            return;
-        }
-
-        let idx1 = Math.floor(Math.random() * 5);
-        let idx2 = Math.floor(Math.random() * 5);
-        while (idx1 === idx2) {
-            idx2 = Math.floor(Math.random() * 5);
-        }
-
-        let posIndex1 = cardPositions.indexOf(idx1);
-        let posIndex2 = cardPositions.indexOf(idx2);
-
-        cardPositions[posIndex1] = idx2;
-        cardPositions[posIndex2] = idx1;
-
-        const slotA = document.getElementById(`card-${idx1}`);
-        const slotB = document.getElementById(`card-${idx2}`);
-
-        const coordsA = defaultGrid[posIndex2]; 
-        const coordsB = defaultGrid[posIndex1];
-
-        slotA.style.top = coordsA.t + "px";
-        slotA.style.left = coordsA.l + "px";
-        slotB.style.top = coordsB.t + "px";
-        slotB.style.left = coordsB.l + "px";
-
-        setTimeout(() => {
-            runShuffleCycles(currentCycle + 1, totalCycles);
-        }, 450); 
-    }
-
-    function flipCard(id, element) {
-        if (element.classList.contains("disabled") || !element.classList.contains("highlight-ready")) return;
-
-        for (let i = 0; i < 5; i++) {
-            const slot = document.getElementById(`card-${i}`);
-            slot.classList.add("disabled");
-            slot.classList.remove("highlight-ready");
-        }
-
-        element.className = "card-slot face-up zoomed-winner";
-
-        const backNode = document.getElementById(`cb-${id}`);
-        const reward = backNode.dataset.rewardType;
-
-        if (reward === "+100 Điểm") {
-            globalScore += 100;
-        } else if (reward === "+200 Điểm") {
-            globalScore += 200;
-        } else if (reward === "+1 Lượt Hỗ Trợ") {
-            lifelines.fiftyFifty++;
-        } else if (reward === "+1 Lượt x2 Điểm") {
-            lifelines.doubleScore++;
-        } else if (reward === "+1 Lượt Chậm Giờ") {
-            lifelines.noTimer++;
-        }
-        updateScoreDisplay();
-
-        document.getElementById("bonus-status").textContent = `🎉 NHẬN ĐƯỢC PHẦN THƯỞNG: ${reward}`;
-
-        setTimeout(() => {
-            for (let i = 0; i < 5; i++) {
-                document.getElementById(`card-${i}`).className = "card-slot face-up disabled";
-            }
-            setTimeout(() => {
-                bonusScreen.classList.remove("active-screen");
-                gameScreen.classList.add("active-screen");
-                loadQuestion();
-            }, 2500);
-        }, 1500);
-    }
-
-    function endGame() {
-        clearInterval(countdownInterval);
-        gameScreen.classList.remove("active-screen");
-        bonusScreen.classList.remove("active-screen");
+        historyScreen.classList.remove("active-screen");
         resultScreen.classList.add("active-screen");
-        
-        document.getElementById("final-score").textContent = globalScore;
-        document.getElementById("form-score-input").value = globalScore + " điểm";
 
-        let historyLogText = "";
-        userAnswers.forEach((ans) => {
-            let itemData = quizData[ans.qIndex];
-            let statusText = ans.isCorrect ? "ĐÚNG" : "SAI";
-            let correctText = itemData.type === "mcq" 
-                ? `${itemData.correct} (${itemData[itemData.correct.toLowerCase()]})` 
-                : itemData.correct;
+        finalScoreDisplay.innerText = globalScore;
 
-            historyLogText += `Câu ${ans.qIndex + 1}: ${itemData.q}\n`;
-            historyLogText += `-> Trạng thái: ${statusText}\n`;
-            historyLogText += `-> Học sinh chọn: ${ans.userChoice}\n`;
-            historyLogText += `-> Đáp án đúng: ${correctText}\n`;
-            historyLogText += `-----------------------------------------\n`;
-        });
+        let levelStr = "";
+        if (globalScore >= 3500) levelStr = "👑 ĐẠI TƯỚNG NGỮ PHÁP (Xuất Sắc!)";
+        else if (globalScore >= 2500) levelStr = "🚀 PHI HÀNH GIA NGỮ PHÁP (Rất Giỏi!)";
+        else if (globalScore >= 1500) levelStr = "⭐ CHIẾN BINH KHÔNG GIAN (Khá Tốt)";
+        else levelStr = "🔰 TÂN BINH TẬP SỰ (Hãy rèn luyện thêm nhé!)";
 
-        document.getElementById("form-history-input").value = historyLogText;
-
-        let lvl = "";
-        if (globalScore >= 2500) lvl = "👑 Hạng Kim Cương - Đại Kiện Tướng Vũ Trụ!";
-        else if (globalScore >= 1500) lvl = "🌟 Hạng Vàng - Chiến Binh Không Gian Xuất Sắc!";
-        else lvl = "🚀 Hạng Đồng - Phi Hành Gia Tập Sự Cố Gắng Hơn!";
-        
-        document.getElementById("reward-level").textContent = lvl;
-
-        console.log("Formspree Data Sandbox:", { score: globalScore, answersCount: userAnswers.length });
+        rewardLevel.innerText = levelStr;
     }
 
     function showHistoryScreen() {
         resultScreen.classList.remove("active-screen");
         historyScreen.classList.add("active-screen");
-
-        const historyList = document.getElementById("history-list");
         historyList.innerHTML = "";
 
-        let wrongAnswers = userAnswers.filter(ans => !ans.isCorrect);
-
-        if (wrongAnswers.length === 0) {
-            historyList.innerHTML = "<div style='text-align:center; font-size:1.2rem; color:var(--correct-color); font-weight:bold;'>Tuyệt vời! Không có câu hỏi nào bị làm sai!</div>";
-            return;
-        }
-
-        wrongAnswers.forEach(ans => {
+        userAnswersLog.forEach(ans => {
             let itemData = quizData[ans.qIndex];
-            let itemDiv = document.createElement("div");
-            itemDiv.className = "history-item history-wrong";
+            if (!itemData) return;
 
-            let correctText = itemData.type === "mcq" ? itemData.correct + ": " + itemData[itemData.correct.toLowerCase()] : itemData.correct;
+            let itemDiv = document.createElement("div");
+            itemDiv.className = `history-item ${ans.isCorrect ? "history-correct" : "history-wrong"}`;
 
             itemDiv.innerHTML = `
-                <div style="font-weight:bold; color:#fff;">Câu ${ans.qIndex + 1}: ${itemData.q}</div>
+                <div style="font-weight:bold; color:#fff;">Thử thách ${ans.qIndex + 1}: ${itemData.q}</div>
                 <div style="margin: 5px 0;">
-                    • Lựa chọn đã nhập: <strong style="color:var(--wrong-color)">${ans.userChoice}</strong> 
-                    | Đáp án đúng: <strong style="color:var(--correct-color)">${correctText}</strong> ✘
+                    • Bạn đã chọn: <strong style="color:${ans.isCorrect ? 'var(--correct-color)' : 'var(--wrong-color)'}">${ans.selectedText}</strong> 
+                    ${ans.isCorrect ? ' ✔' : ` | Đáp án đúng: <strong style="color:var(--correct-color)">${ans.correctText}</strong> ✘`}
                 </div>
-                <div style="color:#ffeb3b; font-size:0.95rem; font-style:italic;">💡 Giải thích: ${itemData.exp}</div>
             `;
             historyList.appendChild(itemDiv);
         });
     }
 
     function restartGame() {
-        document.getElementById("student-name-input").value = "";
         historyScreen.classList.remove("active-screen");
         resultScreen.classList.remove("active-screen");
+        gameScreen.classList.remove("active-screen");
         introScreen.classList.add("active-screen");
     }
 </script>
