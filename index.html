@@ -1,693 +1,1412 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Đấu Trường Vũ Trụ - Inventions Vocabulary & Present Perfect</title>
-    <style>
-        :root {
-            --bg-color: #020010;
-            --container-bg: rgba(6, 4, 32, 0.85);
-            --text-color: #fff;
-            --accent-color: #ffeb3b;
-            --border-neon: #00fff0;
-            --correct-color: #00ff87;
-            --wrong-color: #ff4b5c;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: var(--bg-color);
-            background-image: 
-                radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 40px),
-                radial-gradient(white, rgba(255,255,255,.1) 1px, transparent 30px),
-                radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 40px);
-            background-size: 550px 550px, 350px 350px, 250px 250px;
-            background-position: 0 0, 40px 60px, 130px 270px;
-            color: var(--text-color);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin: 0;
-            padding: 10px;
-            overflow-x: hidden;
-        }
-
-        #laser-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            pointer-events: none;
-            z-index: 100;
-        }
-
-        #quiz-container {
-            width: 100%;
-            max-width: 950px;
-            background: var(--container-bg);
-            border: 3px solid var(--border-neon);
-            border-radius: 16px;
-            padding: 20px;
-            box-shadow: 0 0 30px rgba(0, 255, 240, 0.2);
-            position: relative;
-            backdrop-filter: blur(8px);
-            box-sizing: border-box;
-            display: flex;
-            flex-direction: column;
-            z-index: 1;
-        }
-
-        .header-title {
-            color: var(--accent-color);
-            font-size: 2.2rem;
-            text-shadow: 0 0 12px rgba(255, 235, 59, 0.6);
-            margin-bottom: 5px;
-            text-transform: uppercase;
-            font-weight: 900;
-            letter-spacing: 2px;
-            text-align: center;
-        }
-
-        .progress-info {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 1.1rem;
-            color: #00fff0;
-            margin-bottom: 10px;
-            font-weight: bold;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .question-box {
-            background: rgba(13, 17, 43, 0.9);
-            border: 2px solid #fff;
-            border-radius: 12px;
-            padding: 25px;
-            font-size: 1.25rem;
-            line-height: 1.6;
-            margin-bottom: 15px;
-            text-align: center;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-        }
-
-        .mcq-options-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-top: 15px;
-        }
-
-        .mcq-btn {
-            background: rgba(10, 12, 38, 0.95);
-            border: 2px solid var(--border-neon);
-            color: #fff;
-            padding: 14px 18px;
-            border-radius: 8px;
-            font-size: 1.05rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease-in-out;
-            text-align: left;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
-        }
-
-        .mcq-btn:hover:not(:disabled) {
-            background: #00fff0;
-            color: #000;
-            transform: translateY(-2px);
-            box-shadow: 0 0 12px #00fff0;
-        }
-
-        .mcq-btn:disabled {
-            cursor: not-allowed;
-            opacity: 0.8;
-        }
-
-        .mcq-btn.correct-choice {
-            background: var(--correct-color) !important;
-            color: #000 !important;
-            border-color: var(--correct-color) !important;
-            font-weight: bold;
-        }
-
-        .mcq-btn.wrong-choice {
-            background: var(--wrong-color) !important;
-            color: #fff !important;
-            border-color: var(--wrong-color) !important;
-        }
-
-        .battle-deck {
-            display: grid;
-            grid-template-columns: 1fr 180px;
-            gap: 15px;
-            margin-top: 20px;
-            min-height: 140px;
-            align-items: stretch;
-        }
-
-        .space-arena {
-            background: rgba(0, 0, 0, 0.4);
-            border: 2px dashed rgba(0, 255, 240, 0.3);
-            border-radius: 10px;
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            overflow: hidden;
-        }
-
-        .spaceship-container {
-            position: relative;
-            width: 70px;
-            height: 70px;
-            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            z-index: 5;
-        }
-
-        .spaceship-svg {
-            width: 100%;
-            height: 100%;
-            filter: drop-shadow(0 0 8px rgba(0, 255, 240, 0.6));
-        }
-
-        .powerup-cockpit {
-            border: 2px solid var(--border-neon);
-            background: rgba(10, 12, 38, 0.9);
-            border-radius: 10px;
-            padding: 10px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            gap: 12px;
-            box-shadow: inset 0 0 15px rgba(0, 255, 240, 0.2);
-        }
-
-        .cockpit-label {
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            color: var(--border-neon);
-            letter-spacing: 1px;
-            text-align: center;
-            margin-bottom: -4px;
-            font-weight: bold;
-        }
-
-        .lifeline-btn {
-            background: linear-gradient(135deg, #0d1b3e, #162a65);
-            border: 1px solid #00fff0;
-            color: white;
-            padding: 10px 5px;
-            border-radius: 4px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.2s;
-            font-size: 0.85rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.4);
-        }
-
-        .lifeline-btn:hover:not(:disabled) {
-            background: #00fff0;
-            color: black;
-            box-shadow: 0 0 10px #00fff0;
-        }
-
-        .lifeline-btn:disabled {
-            background: #111 !important;
-            border-color: #333 !important;
-            color: #555 !important;
-            cursor: not-allowed;
-        }
-
-        .lifeline-count {
-            background: var(--accent-color);
-            color: black;
-            border-radius: 3px;
-            padding: 1px 5px;
-            font-size: 0.75rem;
-            font-weight: 900;
-        }
-
-        #status-message {
-            min-height: 35px;
-            margin-top: 10px;
-            font-size: 1.1rem;
-            font-weight: bold;
-            color: var(--accent-color);
-            text-align: center;
-        }
-
-        .action-btn {
-            background: linear-gradient(to right, #00b4db, #0083b0);
-            border: none;
-            border-radius: 4px;
-            padding: 12px 30px;
-            color: #fff;
-            font-size: 1.1rem;
-            font-weight: bold;
-            cursor: pointer;
-            margin: 15px auto 0 auto;
-            display: none;
-            box-shadow: 0 0 15px rgba(0, 180, 219, 0.4);
-        }
-
-        .screen { display: none; }
-        .active-screen { display: block; }
-
-        .intro-rules {
-            background: rgba(255, 255, 255, 0.04);
-            border-radius: 8px;
-            padding: 20px;
-            margin: 20px 0;
-            text-align: left;
-            border-left: 4px solid var(--accent-color);
-            line-height: 1.7;
-            font-size: 0.95rem;
-        }
-
-        .start-game-btn, .control-btn {
-            background: linear-gradient(135deg, #00ff87, #60efff);
-            border: none;
-            border-radius: 4px;
-            padding: 15px 40px;
-            color: #000;
-            font-size: 1.2rem;
-            font-weight: bold;
-            cursor: pointer;
-            box-shadow: 0 0 20px rgba(0, 255, 135, 0.4);
-            transition: transform 0.2s;
-        }
-
-        .control-btn { font-size: 1rem; padding: 12px 25px; }
-        .control-btn.blue { background: linear-gradient(135deg, #00b4db, #0083b0); color: #fff; }
-
-        .btn-group { display: flex; gap: 15px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
-        .history-container { text-align: left; max-height: 350px; overflow-y: auto; margin-top: 20px; }
-        .history-item { background: rgba(255, 255, 255, 0.03); padding: 15px; margin-bottom: 10px; border-radius: 6px; border-left: 4px solid #fff; }
-        .history-item.history-correct { border-left-color: var(--correct-color); }
-        .history-item.history-wrong { border-left-color: var(--wrong-color); }
-
-        .heart-icon { color: #ff4b5c; font-size: 1.4rem; }
-
-        @media (max-width: 600px) {
-            .mcq-options-grid { grid-template-columns: 1fr; }
-            .battle-deck { grid-template-columns: 1fr; }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Letter I Voice &amp; Quiz Lab v2</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-card {
+      animation: fadeSlideIn 0.22s ease-out forwards;
+    }
+    @keyframes eqPulse {
+      0%, 100% {
+        transform: scaleY(0.45);
+      }
+      50% {
+        transform: scaleY(1);
+      }
+    }
+    .eq-bar {
+      transform-origin: bottom;
+      animation: eqPulse 0.65s ease-in-out infinite;
+    }
+    .eq-bar:nth-child(2) {
+      animation-delay: 0.15s;
+    }
+    .eq-bar:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+  </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-2xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white font-extrabold text-xl flex items-center justify-center shadow-sm shrink-0">
+          I
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
+              Letter I Voice &amp; Quiz Lab <span class="text-indigo-600">v2</span>
+            </h1>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+              40 MCQs + Inline Answer Audio + Voice Recorder
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Listen to every answer choice (A–D) and question before choosing, then record your own spoken practice.
+          </p>
+        </div>
+      </div>
 
-<canvas id="laser-canvas"></canvas>
+      <!-- Live Quiz Score Counter -->
+      <div class="flex items-center gap-3 self-start md:self-auto">
+        <div class="bg-slate-100 border border-slate-200 rounded-2xl px-4 py-2 flex items-center gap-3">
+          <div>
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Answered</span>
+            <span id="header-answered" class="font-mono-num text-sm font-extrabold text-slate-800">0 / 40</span>
+          </div>
+          <div class="h-7 w-px bg-slate-200"></div>
+          <div>
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Score</span>
+            <span id="header-score" class="font-mono-num text-sm font-extrabold text-emerald-600">0 / 40</span>
+          </div>
+        </div>
+        <button
+          id="btn-reset-quiz"
+          type="button"
+          class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-300 hover:border-rose-300 text-xs sm:text-sm font-bold transition cursor-pointer"
+        >
+          Reset Quiz
+        </button>
+      </div>
+    </div>
+  </header>
 
-<div id="quiz-container">
-    
-    <!-- INTRO SCREEN -->
-    <div id="intro-screen" class="screen active-screen">
-        <div class="header-title">Đấu Trường Vũ Trụ (Inventions Vocab & Present Perfect)</div>
-        <p style="font-size: 1.1rem; color: #00fff0; text-align: center; margin: 0;">
-            Inventions (Basic Vocab from 2 Images) & Present Perfect
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start flex-1">
+    <!-- Left / Primary Column: 40 Multiple-Choice Questions (8 cols) -->
+    <section class="lg:col-span-8 flex flex-col gap-5">
+      <!-- Audio & Filter Control Bar -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-2xs space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <!-- View Mode Toggle -->
+          <div class="inline-flex bg-slate-100 p-1 rounded-2xl border border-slate-200 self-start">
+            <button
+              id="btn-mode-all"
+              type="button"
+              class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-white text-slate-900 shadow-2xs transition cursor-pointer"
+            >
+              All 40 Questions
+            </button>
+            <button
+              id="btn-mode-focus"
+              type="button"
+              class="px-3.5 py-2 rounded-xl text-xs font-extrabold text-slate-600 hover:text-slate-900 transition cursor-pointer"
+            >
+              One-by-One Focus
+            </button>
+          </div>
+
+          <!-- Speech Rate & Stop Audio -->
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="text-xs font-bold text-slate-500" for="select-speech-rate">Speed:</label>
+            <select
+              id="select-speech-rate"
+              class="px-2.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+            >
+              <option value="0.75">0.75× Slow</option>
+              <option value="0.95" selected>0.95× Clear</option>
+              <option value="1.1">1.1× Natural</option>
+            </select>
+            <button
+              id="btn-stop-speech"
+              type="button"
+              class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 transition cursor-pointer"
+            >
+              ⏹ Stop Audio
+            </button>
+          </div>
+        </div>
+
+        <!-- Speech Fallback Notice -->
+        <div
+          id="speech-status-banner"
+          class="hidden rounded-2xl px-3.5 py-2.5 text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200"
+        ></div>
+
+        <!-- Category Filter Tabs -->
+        <div class="flex flex-wrap gap-2" id="category-tabs">
+          <button
+            data-cat="all"
+            type="button"
+            class="cat-tab px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white transition cursor-pointer"
+          >
+            All (1–40)
+          </button>
+          <button
+            data-cat="Short /ɪ/ vs Long /aɪ/"
+            type="button"
+            class="cat-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+          >
+            Short /ɪ/ vs Long /aɪ/ (1–10)
+          </button>
+          <button
+            data-cat="Spelling With &quot;I&quot;"
+            type="button"
+            class="cat-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+          >
+            Spelling With "I" (11–20)
+          </button>
+          <button
+            data-cat="Sentence Completion"
+            type="button"
+            class="cat-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+          >
+            Sentence Completion (21–30)
+          </button>
+          <button
+            data-cat="Context &amp; Meaning"
+            type="button"
+            class="cat-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+          >
+            Context &amp; Meaning (31–40)
+          </button>
+        </div>
+
+        <!-- 1–40 Question Navigator Grid -->
+        <div>
+          <div class="flex items-center justify-between text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
+            <span>Question Navigator (1–40)</span>
+            <div class="flex items-center gap-3 normal-case font-semibold text-slate-500">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500 inline-block"></span>Correct</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-rose-500 inline-block"></span>Incorrect</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-indigo-600 inline-block"></span>Active</span>
+            </div>
+          </div>
+          <div id="question-nav-grid" class="grid grid-cols-8 sm:grid-cols-10 md:grid-cols-20 gap-1.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Final Score Summary Card (Shown when all 40 answered or toggled) -->
+      <div
+        id="final-summary-card"
+        class="hidden bg-gradient-to-br from-indigo-600 to-indigo-800 text-white rounded-3xl p-6 shadow-md animate-card"
+      >
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-widest text-indigo-200">Quiz Complete!</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">
+              Final Score: <span id="summary-score-text" class="font-mono-num">0 / 40</span> (<span id="summary-pct-text">0%</span>)
+            </h2>
+            <p id="summary-message-text" class="text-sm text-indigo-100 mt-1">
+              Great practice distinguishing short /ɪ/, long /aɪ/, spelling, and context clues with the letter "I".
+            </p>
+          </div>
+          <button
+            id="btn-summary-review"
+            type="button"
+            class="px-5 py-3 rounded-2xl bg-white text-indigo-700 hover:bg-indigo-50 font-extrabold text-sm shadow-xs transition shrink-0 cursor-pointer"
+          >
+            Review All 40 Questions
+          </button>
+        </div>
+      </div>
+
+      <!-- Questions Container -->
+      <div id="questions-container" class="flex flex-col gap-4">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Focus Mode Prev / Next Bar -->
+      <div
+        id="focus-nav-bar"
+        class="hidden bg-white rounded-2xl p-4 border border-slate-200 flex items-center justify-between gap-3"
+      >
+        <button
+          id="btn-prev-q"
+          type="button"
+          class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-bold transition cursor-pointer"
+        >
+          ← Previous Question
+        </button>
+        <span id="focus-q-indicator" class="font-mono-num text-xs sm:text-sm font-extrabold text-slate-600">
+          Question 1 of 40
+        </span>
+        <button
+          id="btn-next-q"
+          type="button"
+          class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer"
+        >
+          Next Question →
+        </button>
+      </div>
+    </section>
+
+    <!-- Right Column: Student Voice Recorder (4 cols) -->
+    <aside class="lg:col-span-4 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-2xs lg:sticky lg:top-24 space-y-5">
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">Speaking Lab</span>
+          <span id="rec-status-pill" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
+            Ready
+          </span>
+        </div>
+        <h2 class="text-xl font-extrabold text-slate-900">Student Voice Recorder</h2>
+        <p class="text-xs text-slate-500 mt-0.5">
+          Say the target "i" words out loud, check your mic meter, play back your voice, or download a `.webm` clip.
         </p>
-        
-        <div class="intro-rules">
-            <strong>🚀 NỘI DUNG BÀI KIỂM TRA (40 CÂU TRẮC NGHIỆM):</strong><br>
-            • <b>Phần 1 (Câu 1 - 20):</b> Từ vựng cơ bản lấy từ 2 hình ảnh về chủ đề phát minh / công nghệ (<i>vacuum cleaner, charge, app, convenient, laboratory, driverless, install, light, invent, storage space, button, device, book, display, expensive, wipe away, advantage, develop, recognise, thanks to</i>).<br>
-            • <b>Phần 2 (Câu 21 - 40):</b> Thì hiện tại hoàn thành cơ bản (<i>have/has + V3/ed, ever, never, already, yet, for, since, just, recently</i>).<br>
-            • Bạn có <b>5 Mạng ❤️</b> và <b>3 lần Gợi Ý Hệ Thống 💡</b>. Sẵn sàng cất cánh!
+      </div>
+
+      <!-- Rotating Speaking Prompt Card -->
+      <div class="bg-indigo-50/80 border border-indigo-200 rounded-2xl p-4">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700">Speaking Prompt</span>
+          <button
+            id="btn-next-prompt"
+            type="button"
+            class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition cursor-pointer"
+          >
+            New Prompt ↻
+          </button>
         </div>
-        
-        <div style="text-align: center;">
-            <button class="start-game-btn" onclick="startGame()">Bắt Đầu Bứt Phá 🚀</button>
+        <p id="speaking-prompt-text" class="text-sm font-bold text-slate-900 leading-snug"></p>
+        <button
+          id="btn-speak-prompt"
+          type="button"
+          class="mt-2.5 inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 hover:text-indigo-900 cursor-pointer"
+        >
+          <span>🔊 Hear Model Pronunciation</span>
+        </button>
+      </div>
+
+      <!-- Timer & Real-Time Microphone Level Meter -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Recording Timer</span>
+          <span id="rec-timer" class="font-mono-num text-xl font-extrabold text-slate-900">00:00</span>
         </div>
-    </div>
-
-    <!-- GAMEPLAY SCREEN -->
-    <div id="game-screen" class="screen">
-        <div class="progress-info">
-            <div>Thử thách: <span id="current-q-num">1</span> / <span id="total-q-num">40</span></div>
-            <div id="lives-display">Mạng: <span class="heart-icon">❤️❤️❤️❤️❤️</span></div>
-            <div style="color: var(--accent-color);">Điểm: <span id="score-display">0</span></div>
-            <div style="color: #00fff0;">⏳ Thời gian: <span>Không giới hạn ♾️</span></div>
+        <div>
+          <div class="flex items-center justify-between text-[11px] font-bold text-slate-500 mb-1">
+            <span>Microphone Level</span>
+            <span id="mic-level-label" class="font-mono-num">0%</span>
+          </div>
+          <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+            <div
+              id="mic-level-bar"
+              class="h-full w-0 bg-gradient-to-r from-emerald-500 via-indigo-500 to-rose-500 transition-all duration-75 rounded-full"
+            ></div>
+          </div>
         </div>
+      </div>
 
-        <div class="question-box">
-            <div id="instruction-title" style="font-size: 0.95rem; color: #00fff0; margin-bottom: 8px; text-transform: uppercase;">🎯 CHỌN ĐÁP ÁN ĐÚNG:</div>
-            <div id="question-prompt" style="font-weight: 600; margin-bottom: 15px;"></div>
-            <div id="mcq-options" class="mcq-options-grid"></div>
+      <!-- Start / Stop Recording Controls -->
+      <div class="grid grid-cols-2 gap-3">
+        <button
+          id="btn-start-rec"
+          type="button"
+          class="py-3 px-4 rounded-2xl bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-xs transition flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
+          <span>Start Recording</span>
+        </button>
+        <button
+          id="btn-stop-rec"
+          type="button"
+          disabled
+          class="py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-900 disabled:bg-slate-200 disabled:text-slate-400 text-white font-extrabold text-sm transition flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
+        >
+          <span>⏹</span>
+          <span>Stop Recording</span>
+        </button>
+      </div>
+
+      <!-- Mic Error / Fallback Box -->
+      <div
+        id="mic-fallback-box"
+        class="hidden rounded-2xl p-3.5 bg-amber-50 border border-amber-300 text-xs text-amber-950 space-y-1.5"
+      >
+        <div class="font-extrabold">Microphone Access Unavailable or Blocked</div>
+        <p id="mic-fallback-reason" class="leading-relaxed">
+          Please allow microphone permission in your browser address bar, or open this page over HTTPS / localhost outside a restricted preview sandbox.
+        </p>
+      </div>
+
+      <!-- Recorded Clips List -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Your Recorded Clips</h3>
+          <span id="clips-count" class="font-mono-num text-xs font-bold text-slate-400">0 clips</span>
         </div>
-
-        <div id="status-message"></div>
-
-        <div style="text-align: center;">
-            <button id="next-btn" class="action-btn" onclick="nextQuestion()">Câu Tiếp Theo ➜</button>
+        <div id="recorded-clips-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-0.5">
+          <p class="text-xs text-slate-400 italic py-3 text-center border border-dashed border-slate-200 rounded-2xl">
+            No recordings yet. Click "Start Recording" to practice!
+          </p>
         </div>
+      </div>
+    </aside>
+  </main>
 
-        <div class="battle-deck">
-            <div class="space-arena">
-                <div class="spaceship-container" id="player-ship">
-                    <svg class="spaceship-svg" viewBox="0 0 60 60">
-                        <path d="M30,5 L10,50 L25,42 L30,55 L35,42 L50,50 Z" fill="#00ff87" stroke="#ffffff" stroke-width="2"/>
-                        <polygon points="30,12 20,45 30,38" fill="#00fff0"/>
-                        <polygon points="30,12 40,45 30,38" fill="#00b4db"/>
-                        <circle cx="30" cy="28" r="4" fill="#ffeb3b"/>
-                    </svg>
-                </div>
-            </div>
+  <script>
+    // =========================================================================
+    // 1. 40 MULTIPLE-CHOICE QUESTIONS ON WORDS CONTAINING THE LETTER "I"
+    // =========================================================================
+    const QUESTIONS_40 = [
+      // --- Category 1: Short /ɪ/ vs Long /aɪ/ (Questions 1–10) ---
+      {
+        id: 1,
+        category: 'Short /ɪ/ vs Long /aɪ/',
+        prompt: 'Which word has the SHORT /ɪ/ vowel sound (as in "sit")?',
+        options: ['bite', 'ship', 'kite', 'fine'],
+        answer: 1,
+        explanation: '"Ship" uses the short /ɪ/ sound, whereas "bite", "kite", and "fine" have the long /aɪ/ sound.'
+      },
+      {
+        id: 2,
+        category: 'Short /ɪ/ vs Long /aɪ/',
+        prompt: 'Which word has the LONG /aɪ/ vowel sound (as in "time")?',
+        options: ['lip', 'milk', 'wild', 'twig'],
+        answer: 2,
+        explanation: '"Wild" has the long /aɪ/ sound, while "lip", "milk", and "twig" have the short /ɪ/ sound.'
+      },
+      {
+        id: 3,
+        category: 'Short /ɪ/ vs Long /aɪ/',
+        prompt: 'Listen and compare: which word contains the short /ɪ/ sound?',
+        options: ['bright', 'climb', 'hint', 'pride'],
+        answer: 2,
+        explanation: '"Hint" has short /ɪ/. "Bright", "climb", and "pride" all feature long /aɪ/.'
+      },
+      {
+        id: 4,
+        category: 'Short /ɪ/ vs Long /aɪ/',
+        prompt: 'Which word has the long /aɪ/ sound?',
+        options: ['gift', 'slim', 'drift', 'tribe'],
+        answer: 3,
+        explanation: '"Tribe" has a long /aɪ/ vowel sound; "gift", "slim", and "drift" have short /ɪ/.'
+      },
+      {
+        id: 5,
+        category: 'Short /ɪ/ vs Long /aɪ/',
+        prompt: 'Which pair of words shares the SHORT /ɪ/ sound?',
+        options: ['pine & win', 'spin & brisk', 'like & kick', 'side & risk'],
+        answer: 1,
+        explanation: 'Both "spin" and "brisk" have the short /ɪ/ vowel sound.'
+      },
+      {
+        id: 6,
+        category: 'Short /ɪ/ vs Long /aɪ/',
+        prompt: 'Which pair of words shares the LONG /aɪ/ sound?',
+        options: ['child & mild', 'fill & hill', 'wind & kind', 'grin & fin'],
+        answer: 0,
+        explanation: 'Both "child" and "mild" use the long /aɪ/ sound.'
+      },
+      {
+        id: 7,
+        category: 'Short /ɪ/ vs Long /aɪ/',
+        prompt: 'Which word sounds different from the others because of its short /ɪ/ vowel?',
+        options: ['shine', 'slide', 'swift', 'price'],
+        answer: 2,
+        explanation: '"Swift" has short /ɪ/; "shine", "slide", and "price" have long /aɪ/.'
+      },
+      {
+        id: 8,
+        category: 'Short /ɪ/ vs Long /aɪ/',
+        prompt: 'Which word sounds different from the others because of its long /aɪ/ vowel?',
+        options: ['split', 'stiff', 'swine', 'print'],
+        answer: 2,
+        explanation: '"Swine" has the long /aɪ/ sound, whereas "split", "stiff", and "print" have short /ɪ/.'
+      },
+      {
+        id: 9,
+        category: 'Short /ɪ/ vs Long /aɪ/',
+        prompt: 'In the word "finish", what vowel sound does the first "i" have?',
+        options: ['Long /aɪ/', 'Short /ɪ/', 'Silent letter', 'Long /iː/'],
+        answer: 1,
+        explanation: 'The first "i" in "finish" is pronounced as a short /ɪ/.'
+      },
+      {
+        id: 10,
+        category: 'Short /ɪ/ vs Long /aɪ/',
+        prompt: 'Which word has the long /aɪ/ sound spelled with "igh"?',
+        options: ['slight', 'string', 'script', 'glint'],
+        answer: 0,
+        explanation: '"Slight" uses the "-ight" pattern for long /aɪ/; "string", "script", and "glint" have short /ɪ/.'
+      },
 
-            <div class="powerup-cockpit">
-                <div class="cockpit-label">Hỗ Trợ Vũ Trụ</div>
-                <button id="ll-hint" class="lifeline-btn" onclick="useGrammarHint()">
-                    <span>Gợi Ý Hệ Thống</span> <span id="count-hint" class="lifeline-count">3</span>
-                </button>
-            </div>
-        </div>
-    </div>
+      // --- Category 2: Spelling With "I" (Questions 11–20) ---
+      {
+        id: 11,
+        category: 'Spelling With "I"',
+        prompt: 'Choose the correctly spelled word containing the letter "i".',
+        options: ['libary', 'library', 'libery', 'librarry'],
+        answer: 1,
+        explanation: 'The standard spelling is "library" (li-brar-y).'
+      },
+      {
+        id: 12,
+        category: 'Spelling With "I"',
+        prompt: 'Which spelling is correct?',
+        options: ['definitly', 'definately', 'definitely', 'definetely'],
+        answer: 2,
+        explanation: '"Definitely" is spelled with "-ite-ly", not "-ate-ly".'
+      },
+      {
+        id: 13,
+        category: 'Spelling With "I"',
+        prompt: 'Choose the correct spelling of the word meaning "special" or "unique".',
+        options: ['indiviual', 'individual', 'individuel', 'indevidual'],
+        answer: 1,
+        explanation: '"Individual" is spelled i-n-d-i-v-i-d-u-a-l.'
+      },
+      {
+        id: 14,
+        category: 'Spelling With "I"',
+        prompt: 'Which word with "i" is spelled correctly?',
+        options: ['similiar', 'similar', 'similer', 'simmilar'],
+        answer: 1,
+        explanation: '"Similar" has only one "i" after "m": s-i-m-i-l-a-r.'
+      },
+      {
+        id: 15,
+        category: 'Spelling With "I"',
+        prompt: 'Choose the correctly spelled word.',
+        options: ['biycle', 'bicykle', 'bicycle', 'bicicle'],
+        answer: 2,
+        explanation: '"Bicycle" is spelled b-i-c-y-c-l-e.'
+      },
+      {
+        id: 16,
+        category: 'Spelling With "I"',
+        prompt: 'Which spelling is correct?',
+        options: ['minuite', 'minuet', 'minute', 'minnit'],
+        answer: 2,
+        explanation: '"Minute" (60 seconds or tiny) is spelled m-i-n-u-t-e.'
+      },
+      {
+        id: 17,
+        category: 'Spelling With "I"',
+        prompt: 'Select the correctly spelled word containing "i".',
+        options: ['priorty', 'priority', 'prioraty', 'priorety'],
+        answer: 1,
+        explanation: '"Priority" is spelled p-r-i-o-r-i-t-y.'
+      },
+      {
+        id: 18,
+        category: 'Spelling With "I"',
+        prompt: 'Which spelling is correct?',
+        options: ['invitashon', 'invitasion', 'invitation', 'invitition'],
+        answer: 2,
+        explanation: '"Invitation" ends in "-tion": i-n-v-i-t-a-t-i-o-n.'
+      },
+      {
+        id: 19,
+        category: 'Spelling With "I"',
+        prompt: 'Choose the correct spelling of the word meaning "to picture in your mind".',
+        options: ['imagine', 'immagine', 'imajine', 'imagin'],
+        answer: 0,
+        explanation: '"Imagine" is spelled i-m-a-g-i-n-e.'
+      },
+      {
+        id: 20,
+        category: 'Spelling With "I"',
+        prompt: 'Which word containing "i" is spelled correctly?',
+        options: ['surprize', 'surprise', 'surprice', 'surprisse'],
+        answer: 1,
+        explanation: '"Surprise" contains two "r"s and an "i": s-u-r-p-r-i-s-e.'
+      },
 
-    <!-- RESULT SCREEN -->
-    <div id="result-screen" class="screen" style="text-align: center;">
-        <h2>Chúc Mừng Bạn Đã Hoàn Thành!</h2>
-        <div style="font-size: 1.5rem; margin: 15px 0;">Điểm số đạt được: <span id="final-score" style="color: var(--accent-color); font-weight:bold;">0</span> / 4000 điểm</div>
-        <div style="font-size: 1.3rem; color: var(--correct-color); font-weight: bold; margin-bottom: 25px;" id="reward-level"></div>
+      // --- Category 3: Sentence Completion (Questions 21–30) ---
+      {
+        id: 21,
+        category: 'Sentence Completion',
+        prompt: 'Please _____ your name clearly at the top of the sheet.',
+        options: ['write', 'right', 'rite', 'writ'],
+        answer: 0,
+        explanation: '"Write" means to form letters or words on paper.'
+      },
+      {
+        id: 22,
+        category: 'Sentence Completion',
+        prompt: 'The train will _____ at platform three in five minutes.',
+        options: ['arrive', 'alive', 'arise', 'apply'],
+        answer: 0,
+        explanation: '"Arrive" fits reaching a station or destination.'
+      },
+      {
+        id: 23,
+        category: 'Sentence Completion',
+        prompt: 'She made a _____ decision after checking all the facts.',
+        options: ['wise', 'wire', 'wide', 'wipe'],
+        answer: 0,
+        explanation: 'A "wise" decision shows good judgment.'
+      },
+      {
+        id: 24,
+        category: 'Sentence Completion',
+        prompt: 'We need to _____ more water before the long hike.',
+        options: ['drink', 'drank', 'drunk', 'drench'],
+        answer: 0,
+        explanation: 'After "to", use the base verb "drink".'
+      },
+      {
+        id: 25,
+        category: 'Sentence Completion',
+        prompt: 'Can you give me a _____ about where the keys are hidden?',
+        options: ['hint', 'hunt', 'lint', 'mint'],
+        answer: 0,
+        explanation: 'A "hint" is a helpful clue or suggestion.'
+      },
+      {
+        id: 26,
+        category: 'Sentence Completion',
+        prompt: 'The bright stars _____ in the clear night sky.',
+        options: ['shine', 'spine', 'swine', 'vine'],
+        answer: 0,
+        explanation: 'Stars "shine" brightly in the night sky.'
+      },
+      {
+        id: 27,
+        category: 'Sentence Completion',
+        prompt: 'He tried to _____ the heavy box across the wooden floor.',
+        options: ['slide', 'glide', 'stride', 'snide'],
+        answer: 0,
+        explanation: '"Slide" means to move smoothly along a surface.'
+      },
+      {
+        id: 28,
+        category: 'Sentence Completion',
+        prompt: 'Every morning I _____ a quick list of tasks to finish.',
+        options: ['compile', 'comply', 'collide', 'confide'],
+        answer: 0,
+        explanation: '"Compile" means to gather items or notes into a list.'
+      },
+      {
+        id: 29,
+        category: 'Sentence Completion',
+        prompt: 'The ice is very _____ near the center of the pond—stay off!',
+        options: ['thin', 'twin', 'chin', 'shin'],
+        answer: 0,
+        explanation: '"Thin" ice is fragile and unsafe to walk on.'
+      },
+      {
+        id: 30,
+        category: 'Sentence Completion',
+        prompt: 'They decided to _____ their trip until next spring.',
+        options: ['postpone', 'combine', 'invite', 'divide'],
+        answer: 0,
+        explanation: '"Postpone" means to delay an event to a later time.'
+      },
 
-        <div class="btn-group">
-            <button class="control-btn" onclick="restartGame()">Chơi Lại Từ Đầu</button>
-            <button class="control-btn blue" onclick="showHistoryScreen()">Xem Chi Tiết Lịch Sử</button>
-        </div>
-    </div>
-
-    <!-- REVISE HISTORY SCREEN -->
-    <div id="history-screen" class="screen" style="text-align: center;">
-        <h2 style="color: #00fff0;">Bảng Xem Lại Kết Quả</h2>
-        <div class="history-container" id="history-list"></div>
-        <button class="control-btn" style="margin-top:20px;" onclick="restartGame()">Quay Lại Từ Đầu</button>
-    </div>
-</div>
-
-<script>
-    const quizData = [
-        // --- PART 1: Basic Vocabulary from Inventions Images (20 Questions) ---
-        { q: "1. This new _____ is very useful because it can clean the floor automatically.", options: ["A. vacuum cleaner", "B. document", "C. distance", "D. button"], correct: 0, hint: "Vacuum cleaner (n) = máy hút bụi (từ vựng số 64)." },
-        { q: "2. Please _____ your smartphone before the trip so the battery does not run out.", options: ["A. charge", "B. wipe away", "C. measure", "D. book"], correct: 0, hint: "Charge (v) = sạc pin (từ vựng số 13)." },
-        { q: "3. We can download a language learning _____ on our phones to study anywhere.", options: ["A. app", "B. furniture", "C. traffic", "D. stain"], correct: 0, hint: "App (n) = ứng dụng trên điện thoại (từ vựng số 6)." },
-        { q: "4. Sending emails is a fast and _____ way to communicate with friends far away.", options: ["A. convenient", "B. heavy", "C. difficult", "D. driverless"], correct: 0, hint: "Convenient (adj) = thuận tiện (từ vựng số 19)." },
-        { q: "5. Scientists do many experiments in a _____ before making a new product.", options: ["A. laboratory", "B. button", "C. flight", "D. stain"], correct: 0, hint: "Laboratory (n) = phòng thí nghiệm (từ vựng số 41)." },
-        { q: "6. A _____ car can drive by itself without a human driver.", options: ["A. driverless", "B. cheap", "C. heavy", "D. suitable"], correct: 0, hint: "Driverless (adj) = không người lái (từ vựng số 28)." },
-        { q: "7. You need to _____ new software on your computer before you can use it.", options: ["A. install", "B. wipe away", "C. book", "D. charge"], correct: 0, hint: "Install (v) = cài đặt (từ vựng số 38)." },
-        { q: "8. My new laptop is very _____ and easy to carry in my school bag.", options: ["A. light", "B. heavy", "C. expensive", "D. valuable"], correct: 0, hint: "Light (adj) = nhẹ ≠ heavy (nặng) (từ vựng số 44)." },
-        { q: "9. Who did _____ the telephone? - Alexander Graham Bell.", options: ["A. invent", "B. charge", "C. wipe away", "D. book"], correct: 0, hint: "Invent (v) = phát minh ra (từ vựng số 39)." },
-        { q: "10. Cloud _____ helps people save photos and files without using up phone memory.", options: ["A. storage space", "B. flight", "C. furniture", "D. stain"], correct: 0, hint: "Storage space (n) = dung lượng lưu trữ (từ vựng số 57)." },
-        { q: "11. Press this _____ to turn the machine on or off.", options: ["A. button", "B. distance", "C. flight", "D. traffic"], correct: 0, hint: "Button (n) = nút bấm (từ vựng số 12)." },
-        { q: "12. A smartphone is a smart _____ that many people use every day.", options: ["A. device", "B. furniture", "C. stain", "D. flight"], correct: 0, hint: "Device (n) = thiết bị (từ vựng số 23)." },
-        { q: "13. Can you _____ a train or flight ticket online for our holiday?", options: ["A. book", "B. wipe away", "C. charge", "D. install"], correct: 0, hint: "Book (v) = đặt trước (vé, phòng...) (từ vựng số 11)." },
-        { q: "14. The screen can _____ clear pictures and videos in bright sunlight.", options: ["A. display", "B. charge", "C. book", "D. wipe away"], correct: 0, hint: "Display (v) = hiển thị (từ vựng số 25)." },
-        { q: "15. This smart watch is too _____ for me to buy right now; I want a cheaper one.", options: ["A. expensive", "B. light", "C. convenient", "D. suitable"], correct: 0, hint: "Expensive (adj) = đắt ≠ cheap (rẻ) (từ vựng số 14)." },
-        { q: "16. Use a soft cloth to _____ the dust and dirt on the table.", options: ["A. wipe away", "B. invent", "C. install", "D. book"], correct: 0, hint: "Wipe away (v) = quét sạch, lau sạch (từ vựng số 68)." },
-        { q: "17. One big _____ of modern transport is that we can travel long distances quickly.", options: ["A. advantage", "B. stain", "C. button", "D. furniture"], correct: 0, hint: "Advantage (n) = lợi thế (từ vựng số 3)." },
-        { q: "18. Engineers are trying to _____ a better battery that lasts for two days.", options: ["A. develop", "B. wipe away", "C. book", "D. charge"], correct: 0, hint: "Develop (v) = phát triển (từ vựng số 22)." },
-        { q: "19. The new facial _____ system on this phone can unlock the screen in one second.", options: ["A. recognise", "B. stain", "C. furniture", "D. flight"], correct: 0, hint: "Recognise (v) = nhận ra (từ vựng số 50)." },
-        { q: "20. _____ modern technology, students can learn online from almost anywhere.", options: ["A. Thanks to", "B. Expensive", "C. Heavy", "D. Stain"], correct: 0, hint: "Thanks to = nhờ vào (từ vựng số 60)." },
-
-        // --- PART 2: Basic Present Perfect (20 Questions) ---
-        { q: "21. I _____ this new learning app on my smartphone.", options: ["A. have installed", "B. installed", "C. am installing", "D. install"], correct: 0, hint: "Thì hiện tại hoàn thành với chủ ngữ 'I': have + V3/ed (have installed)." },
-        { q: "22. She _____ her laptop battery, so it is ready to use now.", options: ["A. has charged", "B. charged", "C. is charging", "D. charges"], correct: 0, hint: "Chủ ngữ số ít 'She' + has + V-ed (has charged) với kết quả ở hiện tại." },
-        { q: "23. They _____ three new smart devices in the laboratory this week.", options: ["A. have developed", "B. developed", "C. are developing", "D. develop"], correct: 0, hint: "'This week' chưa kết thúc -> dùng hiện tại hoàn thành: have developed." },
-        { q: "24. Have you ever _____ a driverless car?", options: ["A. seen", "B. saw", "C. see", "D. seeing"], correct: 0, hint: "Câu hỏi trải nghiệm với 'ever' dùng hiện tại hoàn thành: Have + S + V3 (seen)?" },
-        { q: "25. My brother _____ his new smartphone yet.", options: ["A. hasn't bought", "B. didn't buy", "C. isn't buying", "D. doesn't buy"], correct: 0, hint: "Dấu hiệu 'yet' cuối câu phủ định -> dùng hiện tại hoàn thành (hasn't bought)." },
-        { q: "26. We _____ our flight tickets for next month's trip.", options: ["A. have already booked", "B. already book", "C. are already booking", "D. already booked"], correct: 0, hint: "'Already' thường đứng giữa trợ động từ và động từ chính trong hiện tại hoàn thành (have already booked)." },
-        { q: "27. He _____ this computer for five years.", options: ["A. has had", "B. had", "C. has", "D. is having"], correct: 0, hint: "'For five years' chỉ khoảng thời gian kéo dài đến hiện tại -> has had." },
-        { q: "28. I have known how to use this software _____ last year.", options: ["A. since", "B. for", "C. ago", "D. in"], correct: 0, hint: "'Since + mốc thời gian' (last year) dùng với thì hiện tại hoàn thành." },
-        { q: "29. The robot _____ the room, so the floor is very clean now.", options: ["A. has just cleaned", "B. just cleans", "C. is just cleaning", "D. just clean"], correct: 0, hint: "'Just' chỉ hành động vừa mới xảy ra -> has just cleaned." },
-        { q: "30. _____ your teacher shown you how to use the 3D printer yet?", options: ["A. Has", "B. Have", "C. Did", "D. Is"], correct: 0, hint: "Chủ ngữ 'your teacher' (số ít) + 'yet' -> bắt đầu câu hỏi bằng 'Has'." },
-        { q: "31. We have used this vacuum cleaner _____ two months.", options: ["A. for", "B. since", "C. ago", "D. at"], correct: 0, hint: "'For + khoảng thời gian' (two months) dùng với thì hiện tại hoàn thành." },
-        { q: "32. They _____ any new software since January.", options: ["A. haven't installed", "B. didn't install", "C. don't install", "D. aren't installing"], correct: 0, hint: "'Since January' + phủ định hiện tại hoàn thành với 'They' -> haven't installed." },
-        { q: "33. Has Nam _____ his homework on the computer yet?", options: ["A. finished", "B. finish", "C. finishing", "D. finishes"], correct: 0, hint: "Cấu trúc câu hỏi hiện tại hoàn thành: Has + S + V3/ed (finished)?" },
-        { q: "34. I have _____ visited a modern science laboratory before.", options: ["A. never", "B. yesterday", "C. ago", "D. last week"], correct: 0, hint: "'Never' thường dùng trong câu khẳng định mang nghĩa phủ định ở thì hiện tại hoàn thành." },
-        { q: "35. How many useful apps _____ you downloaded on your phone?", options: ["A. have", "B. has", "C. did", "D. are"], correct: 0, hint: "Chủ ngữ 'you' ở thì hiện tại hoàn thành -> dùng trợ động từ 'have'." },
-        { q: "36. Technology _____ the way people communicate over the last ten years.", options: ["A. has changed", "B. changed", "C. is changing", "D. changes"], correct: 0, hint: "'Over the last ten years' chỉ sự thay đổi đến hiện tại -> has changed." },
-        { q: "37. She hasn't _____ the stain off her shirt yet.", options: ["A. wiped", "B. wipe", "C. wiping", "D. wipes"], correct: 0, hint: "Sau 'hasn't' và có 'yet' -> dùng động từ phân từ hai (wiped)." },
-        { q: "38. My classmates and I _____ a great project on smart devices recently.", options: ["A. have made", "B. made", "C. are making", "D. make"], correct: 0, hint: "'Recently' (gần đây) là dấu hiệu phổ biến của thì hiện tại hoàn thành (have made)." },
-        { q: "39. Have the students _____ the new words from Unit 5?", options: ["A. learnt", "B. learn", "C. learning", "D. learns"], correct: 0, hint: "Câu hỏi với 'Have + S + V3/ed' -> learnt (hoặc learned)." },
-        { q: "40. This is the best device I _____ used.", options: ["A. have ever", "B. ever", "C. am ever", "D. do ever"], correct: 0, hint: "Cấu trúc 'This is the best/first time + S + have/has + ever + V3/ed' -> have ever." }
+      // --- Category 4: Context & Meaning (Questions 31–40) ---
+      {
+        id: 31,
+        category: 'Context & Meaning',
+        prompt: 'If a task is "trivial", what does it mean in context?',
+        options: ['Of little value or importance', 'Extremely dangerous', 'Completely invisible', 'Very expensive'],
+        answer: 0,
+        explanation: '"Trivial" means minor or of small importance.'
+      },
+      {
+        id: 32,
+        category: 'Context & Meaning',
+        prompt: 'If a clue is "explicit", how is the information given?',
+        options: ['Stated clearly and directly', 'Hidden in a riddle', 'Whispered quietly', 'Forgotten over time'],
+        answer: 0,
+        explanation: '"Explicit" means clear, open, and leaving no room for doubt.'
+      },
+      {
+        id: 33,
+        category: 'Context & Meaning',
+        prompt: 'What does it mean if a habit "persists" over several years?',
+        options: ['It continues firmly despite obstacles', 'It disappears immediately', 'It becomes illegal', 'It turns into a question'],
+        answer: 0,
+        explanation: 'To "persist" means to continue existing or happening over time.'
+      },
+      {
+        id: 34,
+        category: 'Context & Meaning',
+        prompt: 'A "vivid" memory is one that feels:',
+        options: ['Clear, lifelike, and detailed', 'Faint and blurry', 'Sad and gloomy', 'Short and noisy'],
+        answer: 0,
+        explanation: '"Vivid" describes clear, lively, and distinct images or memories.'
+      },
+      {
+        id: 35,
+        category: 'Context & Meaning',
+        prompt: 'If a rule is "rigid", it is:',
+        options: ['Strict and not easily changed', 'Flexible and playful', 'Brand new', 'Optional'],
+        answer: 0,
+        explanation: '"Rigid" means stiff, strict, or inflexible.'
+      },
+      {
+        id: 36,
+        category: 'Context & Meaning',
+        prompt: 'To "verify" a statement means to:',
+        options: ['Confirm that it is true or accurate', 'Argue against it loudly', 'Erase it from memory', 'Translate it into French'],
+        answer: 0,
+        explanation: '"Verify" means to check and prove the truth or accuracy of something.'
+      },
+      {
+        id: 37,
+        category: 'Context & Meaning',
+        prompt: 'An "intricate" puzzle has many:',
+        options: ['Fine details and complex parts', 'Missing pieces', 'Loud sounds', 'Bright colors only'],
+        answer: 0,
+        explanation: '"Intricate" means having many interconnected or complex details.'
+      },
+      {
+        id: 38,
+        category: 'Context & Meaning',
+        prompt: 'If someone gives you "insight", they give you:',
+        options: ['A deep understanding of a situation', 'A heavy suitcase', 'A strict warning', 'A borrowed pen'],
+        answer: 0,
+        explanation: '"Insight" is a clear, deep understanding of how something works.'
+      },
+      {
+        id: 39,
+        category: 'Context & Meaning',
+        prompt: 'A "timid" speaker usually acts:',
+        options: ['Shy or lacking confidence', 'Loud and bossy', 'Angry and impatient', 'Careless and rushed'],
+        answer: 0,
+        explanation: '"Timid" means shy, nervous, or easily frightened.'
+      },
+      {
+        id: 40,
+        category: 'Context & Meaning',
+        prompt: 'To "simplify" instructions means to make them:',
+        options: ['Easier to understand', 'Longer and more technical', 'Twice as fast', 'Written in code'],
+        answer: 0,
+        explanation: '"Simplify" means to make something less complicated and easier to follow.'
+      }
     ];
 
-    let currentQuestionIndex = 0;
-    let globalScore = 0;
-    let userLives = 5;
-    let currentGameState = "playing";
-    let userAnswersLog = [];
-    let grammarHintsCount = 3;
-    let activeCorrectIndex = 0;
+    const SPEAKING_PROMPTS = [
+      'Say these short /ɪ/ words clearly: "ship, hint, brisk, finish, vivid".',
+      'Say these long /aɪ/ words clearly: "bite, wild, tribe, slight, shine".',
+      'Read this sentence aloud: "The vivid insight helped simplify the intricate plan."',
+      'Practice spelling & saying: "library, definitely, individual, similar, verify".',
+      'Say this pair with a clear contrast: "ship vs. sheep" and "live vs. leave".'
+    ];
 
-    const canvas = document.getElementById("laser-canvas");
-    const ctx = canvas.getContext("2d");
-    const questionPrompt = document.getElementById("question-prompt");
-    const mcqOptionsContainer = document.getElementById("mcq-options");
-    const currentQNum = document.getElementById("current-q-num");
-    const totalQNum = document.getElementById("total-q-num");
-    const scoreDisplay = document.getElementById("score-display");
-    const livesDisplay = document.getElementById("lives-display");
-    const statusMessage = document.getElementById("status-message");
-    const nextBtn = document.getElementById("next-btn");
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      selectedCategory: 'all',
+      viewMode: 'all', // 'all' | 'focus'
+      focusIndex: 0, // index inside filteredQuestions
+      answers: {}, // { [questionId]: selectedOptionIndex }
+      activeAudioKey: null, // e.g. "q-1" or "opt-1-0"
+      promptIndex: 0
+    };
 
-    const introScreen = document.getElementById("intro-screen");
-    const gameScreen = document.getElementById("game-screen");
-    const resultScreen = document.getElementById("result-screen");
-    const historyScreen = document.getElementById("history-screen");
+    // =========================================================================
+    // 3. INLINE AUDIO PRONUNCIATION ENGINE (SpeechSynthesis + Web Audio Fallback)
+    // =========================================================================
+    let fallbackCtx = null;
 
-    const finalScoreDisplay = document.getElementById("final-score");
-    const rewardLevel = document.getElementById("reward-level");
-    const historyList = document.getElementById("history-list");
-    const playerShip = document.getElementById("player-ship");
-
-    totalQNum.innerText = quizData.length;
-
-    function resizeCanvas() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
-
-    function startGame() {
-        introScreen.classList.remove("active-screen");
-        gameScreen.classList.add("active-screen");
-        resultScreen.classList.remove("active-screen");
-        historyScreen.classList.remove("active-screen");
-        userLives = 5;
-        grammarHintsCount = 3;
-        currentQuestionIndex = 0;
-        globalScore = 0;
-        userAnswersLog = [];
-        scoreDisplay.innerText = globalScore;
-        document.getElementById("count-hint").innerText = grammarHintsCount;
-        updateLivesUI();
-        loadQuestion();
+    function playFallbackChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!fallbackCtx) fallbackCtx = new AudioCtx();
+        if (fallbackCtx.state === 'suspended') fallbackCtx.resume();
+        const osc = fallbackCtx.createOscillator();
+        const gain = fallbackCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, fallbackCtx.currentTime); // D5
+        gain.gain.setValueAtTime(0.08, fallbackCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, fallbackCtx.currentTime + 0.16);
+        osc.connect(gain);
+        gain.connect(fallbackCtx.destination);
+        osc.start();
+        osc.stop(fallbackCtx.currentTime + 0.17);
+      } catch (_) {
+        // Ignore audio context errors
+      }
     }
 
-    function updateLivesUI() {
-        let hearts = "";
-        for (let i = 0; i < userLives; i++) hearts += "❤️";
-        if (hearts === "") hearts = "❌ ĐÃ HẾT MẠNG";
-        livesDisplay.innerHTML = `Mạng: <span class="heart-icon">${hearts}</span>`;
+    function showSpeechNotice(message) {
+      const banner = document.getElementById('speech-status-banner');
+      banner.textContent = message;
+      banner.classList.remove('hidden');
     }
 
-    function loadQuestion() {
-        currentGameState = "playing";
-        nextBtn.style.display = "none";
-        statusMessage.innerHTML = "";
-        mcqOptionsContainer.innerHTML = "";
-        
-        playerShip.style.transform = "rotate(0deg)";
-        currentQNum.innerText = currentQuestionIndex + 1;
-        let currentQ = quizData[currentQuestionIndex];
-
-        questionPrompt.innerHTML = currentQ.q;
-
-        // Strip prefix letters (A., B., C., D.) from options before shuffling
-        let rawOptions = currentQ.options.map(opt => opt.replace(/^[A-D]\.\s*/, ''));
-        
-        let optionObjs = rawOptions.map((text, idx) => ({
-            text: text,
-            isCorrect: (idx === currentQ.correct)
-        }));
-
-        // Shuffle options randomly (Fisher-Yates)
-        for (let i = optionObjs.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [optionObjs[i], optionObjs[j]] = [optionObjs[j], optionObjs[i]];
-        }
-
-        const letters = ["A", "B", "C", "D"];
-        optionObjs.forEach((obj, index) => {
-            if (obj.isCorrect) {
-                activeCorrectIndex = index;
-            }
-            const btn = document.createElement("button");
-            btn.className = "mcq-btn";
-            btn.innerText = `${letters[index]}. ${obj.text}`;
-            btn.onclick = () => handleOptionClick(index, btn);
-            mcqOptionsContainer.appendChild(btn);
-        });
-
-        document.getElementById("ll-hint").disabled = (grammarHintsCount <= 0);
+    function stopAllSpeech() {
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (_) {}
+      }
+      state.activeAudioKey = null;
+      syncAudioButtonVisuals();
     }
 
-    function handleOptionClick(selectedIndex, clickedBtn) {
-        if (currentGameState !== "playing") return;
-        currentGameState = "finished";
-
-        let currentQ = quizData[currentQuestionIndex];
-        let isCorrect = (selectedIndex === activeCorrectIndex);
-
-        const allBtns = mcqOptionsContainer.querySelectorAll(".mcq-btn");
-        allBtns.forEach(btn => btn.disabled = true);
-
-        fireArcadeLaser(clickedBtn, isCorrect, () => {
-            userAnswersLog.push({
-                qIndex: currentQuestionIndex,
-                selectedText: clickedBtn.innerText,
-                correctText: allBtns[activeCorrectIndex].innerText,
-                isCorrect: isCorrect
-            });
-
-            if (isCorrect) {
-                clickedBtn.classList.add("correct-choice");
-                let gainedPoints = 100;
-                globalScore += gainedPoints;
-                scoreDisplay.innerText = globalScore;
-                statusMessage.innerHTML = `<span style='color: var(--correct-color)'>THÀNH CÔNG: Câu trả lời rất chính xác! +${gainedPoints} Điểm. 🎉</span>`;
-            } else {
-                clickedBtn.classList.add("wrong-choice");
-                allBtns[activeCorrectIndex].classList.add("correct-choice");
-                userLives--;
-                updateLivesUI();
-                statusMessage.innerHTML = `<span style='color: var(--wrong-color)'>THẤT BẠI: Chưa đúng! Đáp án chuẩn: "${allBtns[activeCorrectIndex].innerText}".</span>`;
-                
-                if (userLives <= 0) {
-                    setTimeout(() => { handleGameOverLoss(); }, 1500);
-                    return;
-                }
-            }
-            nextBtn.style.display = "inline-block";
-        });
+    function pickEnglishVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      return (
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en-us')) ||
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en')) ||
+        voices[0] ||
+        null
+      );
     }
 
-    function handleGameOverLoss() {
-        currentGameState = "finished";
-        statusMessage.innerHTML = "<span style='color:var(--wrong-color)'>Phi thuyền cạn kiệt năng lượng! Đang chuyển đến bảng tổng kết...</span>";
-        setTimeout(() => { showFinalResults(); }, 2000);
+    function speakText(text, audioKey) {
+      if (!text) return;
+
+      // Toggle off if clicking the currently playing button
+      if (state.activeAudioKey === audioKey) {
+        stopAllSpeech();
+        return;
+      }
+
+      stopAllSpeech();
+      playFallbackChime();
+
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+        showSpeechNotice(
+          'Browser speech synthesis is unavailable here. A confirmation chime played—read "' +
+            text +
+            '" aloud to practice!'
+        );
+        return;
+      }
+
+      try {
+        const utter = new SpeechSynthesisUtterance(text);
+        const rateSelect = document.getElementById('select-speech-rate');
+        utter.rate = rateSelect ? parseFloat(rateSelect.value) || 0.95 : 0.95;
+        utter.lang = 'en-US';
+        const voice = pickEnglishVoice();
+        if (voice) utter.voice = voice;
+
+        state.activeAudioKey = audioKey;
+        syncAudioButtonVisuals();
+
+        utter.onend = () => {
+          if (state.activeAudioKey === audioKey) {
+            state.activeAudioKey = null;
+            syncAudioButtonVisuals();
+          }
+        };
+
+        utter.onerror = (ev) => {
+          state.activeAudioKey = null;
+          syncAudioButtonVisuals();
+          if (ev && ev.error === 'not-allowed') {
+            showSpeechNotice(
+              'Audio playback was blocked by the browser. Click anywhere on the page or check site audio permissions.'
+            );
+          }
+        };
+
+        window.speechSynthesis.speak(utter);
+      } catch (_) {
+        state.activeAudioKey = null;
+        syncAudioButtonVisuals();
+        showSpeechNotice('Could not speak "' + text + '" automatically in this browser environment.');
+      }
     }
 
-    function useGrammarHint() {
-        if (grammarHintsCount <= 0 || currentGameState !== "playing") return;
-        grammarHintsCount--;
-        document.getElementById("count-hint").innerText = grammarHintsCount;
-        document.getElementById("ll-hint").disabled = (grammarHintsCount <= 0);
-        statusMessage.innerHTML = `<span style='color: #ffeb3b;'>💡 GỢI Ý: ${quizData[currentQuestionIndex].hint}</span>`;
-    }
+    function syncAudioButtonVisuals() {
+      document.querySelectorAll('[data-audio-key]').forEach(btn => {
+        const key = btn.getAttribute('data-audio-key');
+        const isPlaying = key === state.activeAudioKey;
+        const labelEl = btn.querySelector('.audio-btn-label');
+        const eqEl = btn.querySelector('.audio-eq-bars');
+        const staticIconEl = btn.querySelector('.audio-static-icon');
 
-    function fireArcadeLaser(targetElement, isCorrectResult, callback) {
-        const shipRect = playerShip.getBoundingClientRect();
-        const targetRect = targetElement.getBoundingClientRect();
-
-        const startX = shipRect.left + shipRect.width / 2;
-        const startY = shipRect.top + shipRect.height / 2;
-        const endX = targetRect.left + targetRect.width / 2;
-        const endY = targetRect.top + targetRect.height / 2;
-
-        const angleRad = Math.atan2(endY - startY, endX - startX);
-        const angleDeg = angleRad * (180 / Math.PI) + 90;
-
-        playerShip.style.transform = `rotate(${angleDeg}deg)`;
-
-        let laserProgress = 0;
-        function drawLaserBeam() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            if (laserProgress < 1) {
-                laserProgress += 0.25;
-                let currentX = startX + (endX - startX) * laserProgress;
-                let currentY = startY + (endY - startY) * laserProgress;
-
-                ctx.beginPath();
-                ctx.strokeStyle = isCorrectResult ? "#00fff0" : "#ff4b5c";
-                ctx.lineWidth = 5;
-                ctx.moveTo(startX, startY);
-                ctx.lineTo(currentX, currentY);
-                ctx.stroke();
-
-                requestAnimationFrame(drawLaserBeam);
-            } else {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                callback();
-            }
-        }
-        drawLaserBeam();
-    }
-
-    function nextQuestion() {
-        currentQuestionIndex++;
-        if (currentQuestionIndex < quizData.length && userLives > 0) {
-            loadQuestion();
+        if (isPlaying) {
+          btn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600', 'ring-2', 'ring-indigo-300');
+          btn.classList.remove('bg-white', 'bg-slate-100', 'text-indigo-700', 'text-slate-700', 'border-slate-200', 'border-indigo-200');
+          if (labelEl) labelEl.textContent = 'Playing';
+          if (eqEl) eqEl.classList.remove('hidden');
+          if (staticIconEl) staticIconEl.classList.add('hidden');
         } else {
-            showFinalResults();
+          btn.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600', 'ring-2', 'ring-indigo-300');
+          const defaultClasses = btn.getAttribute('data-default-class') || '';
+          defaultClasses.split(' ').filter(Boolean).forEach(cls => btn.classList.add(cls));
+          if (labelEl) labelEl.textContent = btn.getAttribute('data-default-label') || 'Listen';
+          if (eqEl) eqEl.classList.add('hidden');
+          if (staticIconEl) staticIconEl.classList.remove('hidden');
         }
+      });
     }
 
-    function showFinalResults() {
-        introScreen.classList.remove("active-screen");
-        gameScreen.classList.remove("active-screen");
-        historyScreen.classList.remove("active-screen");
-        resultScreen.classList.add("active-screen");
+    function buildAudioButtonHtml({ textToSpeak, audioKey, label = 'Listen', compact = true }) {
+      const escapedText = escapeAttr(textToSpeak);
+      const escapedKey = escapeAttr(audioKey);
+      const escapedLabel = escapeHtml(label);
+      const sizeClasses = compact
+        ? 'px-2.5 py-1.5 text-xs rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200'
+        : 'px-3 py-1.5 text-xs rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200';
 
-        finalScoreDisplay.innerText = globalScore;
-
-        let levelStr = "";
-        if (globalScore >= 3500) levelStr = "👑 ĐẠI TƯỚNG NGỮ PHÁP (Xuất Sắc!)";
-        else if (globalScore >= 2500) levelStr = "🚀 PHI HÀNH GIA NGỮ PHÁP (Rất Giỏi!)";
-        else if (globalScore >= 1500) levelStr = "⭐ CHIẾN BINH KHÔNG GIAN (Khá Tốt)";
-        else levelStr = "🔰 TÂN BINH TẬP SỰ (Hãy rèn luyện thêm nhé!)";
-
-        rewardLevel.innerText = levelStr;
+      return `
+        <button
+          type="button"
+          data-audio-key="${escapedKey}"
+          data-speak-text="${escapedText}"
+          data-default-class="${escapeAttr(sizeClasses)}"
+          data-default-label="${escapedLabel}"
+          aria-label="${escapedLabel} ${escapedText}"
+          title="${escapedLabel}: ${escapedText}"
+          class="inline-flex items-center gap-1.5 font-bold transition shrink-0 cursor-pointer ${sizeClasses}"
+        >
+          <svg class="audio-static-icon w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07" />
+          </svg>
+          <span class="audio-eq-bars hidden inline-flex items-end gap-0.5 h-3 w-3.5 justify-center">
+            <span class="eq-bar w-0.5 h-3 bg-current rounded-full"></span>
+            <span class="eq-bar w-0.5 h-3 bg-current rounded-full"></span>
+            <span class="eq-bar w-0.5 h-3 bg-current rounded-full"></span>
+          </span>
+          <span class="audio-btn-label">${escapedLabel}</span>
+        </button>
+      `;
     }
 
-    function showHistoryScreen() {
-        resultScreen.classList.remove("active-screen");
-        historyScreen.classList.add("active-screen");
-        historyList.innerHTML = "";
+    // =========================================================================
+    // 4. QUIZ RENDERING & SCORING
+    // =========================================================================
+    const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
 
-        userAnswersLog.forEach(ans => {
-            let itemData = quizData[ans.qIndex];
-            if (!itemData) return;
+    function getFilteredQuestions() {
+      if (state.selectedCategory === 'all') return QUESTIONS_40;
+      return QUESTIONS_40.filter(q => q.category === state.selectedCategory);
+    }
 
-            let itemDiv = document.createElement("div");
-            itemDiv.className = `history-item ${ans.isCorrect ? "history-correct" : "history-wrong"}`;
+    function calculateStats() {
+      let answered = 0;
+      let correct = 0;
+      QUESTIONS_40.forEach(q => {
+        if (state.answers[q.id] !== undefined) {
+          answered++;
+          if (state.answers[q.id] === q.answer) correct++;
+        }
+      });
+      return { answered, correct };
+    }
 
-            itemDiv.innerHTML = `
-                <div style="font-weight:bold; color:#fff;">Thử thách ${ans.qIndex + 1}: ${itemData.q}</div>
-                <div style="margin: 5px 0;">
-                    • Bạn đã chọn: <strong style="color:${ans.isCorrect ? 'var(--correct-color)' : 'var(--wrong-color)'}">${ans.selectedText}</strong> 
-                    ${ans.isCorrect ? ' ✔' : ` | Đáp án đúng: <strong style="color:var(--correct-color)">${ans.correctText}</strong> ✘`}
-                </div>
-            `;
-            historyList.appendChild(itemDiv);
+    function updateHeaderAndSummary() {
+      const { answered, correct } = calculateStats();
+      document.getElementById('header-answered').textContent = `${answered} / 40`;
+      document.getElementById('header-score').textContent = `${correct} / 40`;
+
+      const summaryCard = document.getElementById('final-summary-card');
+      if (answered === 40) {
+        const pct = Math.round((correct / 40) * 100);
+        document.getElementById('summary-score-text').textContent = `${correct} / 40`;
+        document.getElementById('summary-pct-text').textContent = `${pct}%`;
+        let msg = 'Solid effort! Replay the answer audio on missed items and try again.';
+        if (pct >= 90) msg = 'Outstanding mastery of letter "I" sounds, spelling, and vocabulary!';
+        else if (pct >= 75) msg = 'Strong work! Review the explanations for any missed items.';
+        document.getElementById('summary-message-text').textContent = msg;
+        summaryCard.classList.remove('hidden');
+      } else {
+        summaryCard.classList.add('hidden');
+      }
+    }
+
+    function renderNavigatorGrid(filtered) {
+      const navGrid = document.getElementById('question-nav-grid');
+      const activeQ = state.viewMode === 'focus' ? filtered[state.focusIndex] : null;
+
+      navGrid.innerHTML = filtered
+        .map((q, idx) => {
+          const picked = state.answers[q.id];
+          let classes = 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200';
+          if (picked !== undefined) {
+            classes =
+              picked === q.answer
+                ? 'bg-emerald-500 text-white border-emerald-600'
+                : 'bg-rose-500 text-white border-rose-600';
+          }
+          if (activeQ && activeQ.id === q.id) {
+            classes += ' ring-2 ring-indigo-600 ring-offset-1';
+          }
+          return `
+            <button
+              type="button"
+              data-nav-index="${idx}"
+              class="nav-q-btn font-mono-num text-xs font-extrabold py-1.5 rounded-lg border transition cursor-pointer ${classes}"
+            >
+              ${q.id}
+            </button>
+          `;
+        })
+        .join('');
+
+      navGrid.querySelectorAll('.nav-q-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-nav-index'));
+          if (state.viewMode === 'focus') {
+            state.focusIndex = idx;
+            renderQuestions();
+          } else {
+            const targetId = filtered[idx]?.id;
+            const cardEl = document.getElementById(`q-card-${targetId}`);
+            if (cardEl) cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
         });
+      });
     }
 
-    function restartGame() {
-        historyScreen.classList.remove("active-screen");
-        resultScreen.classList.remove("active-screen");
-        gameScreen.classList.remove("active-screen");
-        introScreen.classList.add("active-screen");
+    function renderQuestions() {
+      const filtered = getFilteredQuestions();
+      if (state.focusIndex >= filtered.length) state.focusIndex = 0;
+      if (state.focusIndex < 0) state.focusIndex = 0;
+
+      renderNavigatorGrid(filtered);
+      updateHeaderAndSummary();
+
+      const visibleQuestions =
+        state.viewMode === 'focus' ? [filtered[state.focusIndex]].filter(Boolean) : filtered;
+
+      const container = document.getElementById('questions-container');
+      container.innerHTML = visibleQuestions
+        .map(q => {
+          const picked = state.answers[q.id];
+          const isAnswered = picked !== undefined;
+          const isCorrect = isAnswered && picked === q.answer;
+
+          const optionsHtml = q.options
+            .map((optText, optIdx) => {
+              const letter = OPTION_LETTERS[optIdx];
+              let rowStyle =
+                'bg-slate-50/90 hover:bg-indigo-50/60 border-slate-200 text-slate-800';
+              let badgeStyle = 'bg-white text-slate-700 border-slate-300';
+
+              if (isAnswered) {
+                if (optIdx === q.answer) {
+                  rowStyle = 'bg-emerald-50 border-emerald-400 text-emerald-950';
+                  badgeStyle = 'bg-emerald-600 text-white border-emerald-600';
+                } else if (optIdx === picked) {
+                  rowStyle = 'bg-rose-50 border-rose-400 text-rose-950';
+                  badgeStyle = 'bg-rose-600 text-white border-rose-600';
+                } else {
+                  rowStyle = 'bg-slate-50/60 border-slate-200 text-slate-500';
+                }
+              }
+
+              const optAudioBtn = buildAudioButtonHtml({
+                textToSpeak: optText,
+                audioKey: `opt-${q.id}-${optIdx}`,
+                label: 'Listen',
+                compact: true
+              });
+
+              return `
+                <div
+                  data-q-id="${q.id}"
+                  data-opt-idx="${optIdx}"
+                  role="button"
+                  tabindex="0"
+                  class="quiz-option-row flex items-center justify-between gap-2.5 p-3 rounded-2xl border transition cursor-pointer ${rowStyle}"
+                >
+                  <div class="flex items-center gap-3 min-w-0 flex-1">
+                    <span class="w-7 h-7 rounded-xl border font-mono-num text-xs font-extrabold flex items-center justify-center shrink-0 ${badgeStyle}">
+                      ${letter}
+                    </span>
+                    <span class="font-semibold text-sm leading-snug break-words">
+                      ${escapeHtml(optText)}
+                    </span>
+                  </div>
+                  ${optAudioBtn}
+                </div>
+              `;
+            })
+            .join('');
+
+          const feedbackHtml = isAnswered
+            ? `
+              <div class="mt-4 p-3.5 rounded-2xl border text-xs sm:text-sm leading-relaxed ${
+                isCorrect
+                  ? 'bg-emerald-50/90 border-emerald-200 text-emerald-950'
+                  : 'bg-rose-50/90 border-rose-200 text-rose-950'
+              }">
+                <div class="font-extrabold mb-0.5">
+                  ${isCorrect ? '✓ Correct!' : `✗ Not quite — Correct answer: ${OPTION_LETTERS[q.answer]}. ${escapeHtml(q.options[q.answer])}`}
+                </div>
+                <p class="opacity-90">${escapeHtml(q.explanation)}</p>
+              </div>
+            `
+            : '';
+
+          const questionAudioBtn = buildAudioButtonHtml({
+            textToSpeak: `${q.prompt} Options are: ${q.options.join(', ')}.`,
+            audioKey: `q-${q.id}`,
+            label: 'Listen to Question',
+            compact: false
+          });
+
+          return `
+            <article id="q-card-${q.id}" class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-2xs animate-card">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono-num text-xs font-extrabold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    Q${q.id} / 40
+                  </span>
+                  <span class="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+                    ${escapeHtml(q.category)}
+                  </span>
+                </div>
+                ${questionAudioBtn}
+              </div>
+
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mb-4 leading-snug">
+                ${escapeHtml(q.prompt)}
+              </h3>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${optionsHtml}
+              </div>
+
+              ${feedbackHtml}
+            </article>
+          `;
+        })
+        .join('');
+
+      // Attach audio button click listeners with stopPropagation so answer selection isn't triggered
+      container.querySelectorAll('[data-audio-key]').forEach(btn => {
+        btn.addEventListener('click', event => {
+          event.stopPropagation();
+          const key = btn.getAttribute('data-audio-key');
+          const txt = btn.getAttribute('data-speak-text');
+          speakText(txt, key);
+        });
+      });
+
+      // Attach option row click/keyboard selection
+      container.querySelectorAll('.quiz-option-row').forEach(row => {
+        const selectHandler = () => {
+          const qId = Number(row.getAttribute('data-q-id'));
+          const optIdx = Number(row.getAttribute('data-opt-idx'));
+          state.answers[qId] = optIdx;
+          renderQuestions();
+        };
+        row.addEventListener('click', selectHandler);
+        row.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectHandler();
+          }
+        });
+      });
+
+      // Focus bar visibility
+      const focusBar = document.getElementById('focus-nav-bar');
+      if (state.viewMode === 'focus' && filtered.length > 0) {
+        focusBar.classList.remove('hidden');
+        document.getElementById('focus-q-indicator').textContent =
+          `Question ${state.focusIndex + 1} of ${filtered.length} (#${filtered[state.focusIndex].id})`;
+        document.getElementById('btn-prev-q').disabled = state.focusIndex === 0;
+        document.getElementById('btn-next-q').disabled = state.focusIndex === filtered.length - 1;
+      } else {
+        focusBar.classList.add('hidden');
+      }
+
+      syncAudioButtonVisuals();
     }
-</script>
+
+    // =========================================================================
+    // 5. STUDENT VOICE RECORDER (MediaRecorder + Web Audio Meter)
+    // =========================================================================
+    let mediaRecorder = null;
+    let recStream = null;
+    let audioChunks = [];
+    let recTimerInterval = null;
+    let recSeconds = 0;
+    let analyserCtx = null;
+    let meterRafId = null;
+    let clipCounter = 0;
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updatePromptDisplay() {
+      document.getElementById('speaking-prompt-text').textContent =
+        SPEAKING_PROMPTS[state.promptIndex % SPEAKING_PROMPTS.length];
+    }
+
+    function startMicMeter(stream) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        analyserCtx = new AudioCtx();
+        const source = analyserCtx.createMediaStreamSource(stream);
+        const analyser = analyserCtx.createAnalyser();
+        analyser.fftSize = 256;
+        source.connect(analyser);
+
+        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+        const barEl = document.getElementById('mic-level-bar');
+        const labelEl = document.getElementById('mic-level-label');
+
+        const tickMeter = () => {
+          analyser.getByteFrequencyData(dataArray);
+          let sum = 0;
+          for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
+          const avg = sum / dataArray.length;
+          const pct = Math.min(100, Math.round((avg / 140) * 100));
+          barEl.style.width = `${pct}%`;
+          labelEl.textContent = `${pct}%`;
+          meterRafId = requestAnimationFrame(tickMeter);
+        };
+        tickMeter();
+      } catch (_) {
+        // Meter optional if blocked
+      }
+    }
+
+    function stopMicMeter() {
+      if (meterRafId) cancelAnimationFrame(meterRafId);
+      meterRafId = null;
+      if (analyserCtx) {
+        try {
+          analyserCtx.close();
+        } catch (_) {}
+        analyserCtx = null;
+      }
+      document.getElementById('mic-level-bar').style.width = '0%';
+      document.getElementById('mic-level-label').textContent = '0%';
+    }
+
+    function showMicError(reasonText) {
+      const box = document.getElementById('mic-fallback-box');
+      const reasonEl = document.getElementById('mic-fallback-reason');
+      if (reasonText) reasonEl.textContent = reasonText;
+      box.classList.remove('hidden');
+    }
+
+    async function startRecording() {
+      document.getElementById('mic-fallback-box').classList.add('hidden');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+        showMicError(
+          'MediaRecorder or microphone API is not supported in this browser or sandboxed frame.'
+        );
+        return;
+      }
+
+      try {
+        recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(recStream);
+
+        mediaRecorder.ondataavailable = event => {
+          if (event.data && event.data.size > 0) {
+            audioChunks.push(event.data);
+          }
+        };
+
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+          const url = URL.createObjectURL(blob);
+          addRecordedClip(url, recSeconds);
+
+          if (recStream) {
+            recStream.getTracks().forEach(track => track.stop());
+            recStream = null;
+          }
+          stopMicMeter();
+        };
+
+        mediaRecorder.start();
+        startMicMeter(recStream);
+
+        recSeconds = 0;
+        document.getElementById('rec-timer').textContent = '00:00';
+        clearInterval(recTimerInterval);
+        recTimerInterval = setInterval(() => {
+          recSeconds++;
+          document.getElementById('rec-timer').textContent = formatTime(recSeconds);
+        }, 1000);
+
+        document.getElementById('btn-start-rec').disabled = true;
+        document.getElementById('btn-stop-rec').disabled = false;
+        const statusPill = document.getElementById('rec-status-pill');
+        statusPill.textContent = 'Recording...';
+        statusPill.className =
+          'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 animate-pulse';
+      } catch (err) {
+        const msg =
+          err && err.name === 'NotAllowedError'
+            ? 'Microphone permission was denied. Click the lock/mic icon in your browser bar to allow access.'
+            : 'Unable to access microphone: ' + (err && err.message ? err.message : 'device unavailable.');
+        showMicError(msg);
+      }
+    }
+
+    function stopRecording() {
+      clearInterval(recTimerInterval);
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+      document.getElementById('btn-start-rec').disabled = false;
+      document.getElementById('btn-stop-rec').disabled = true;
+      const statusPill = document.getElementById('rec-status-pill');
+      statusPill.textContent = 'Saved';
+      statusPill.className =
+        'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+    }
+
+    function addRecordedClip(url, durationSec) {
+      clipCounter++;
+      const listEl = document.getElementById('recorded-clips-list');
+      if (clipCounter === 1) listEl.innerHTML = '';
+
+      const clipCard = document.createElement('div');
+      clipCard.className = 'p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 animate-card';
+      clipCard.innerHTML = `
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-extrabold text-slate-800">Clip #${clipCounter} (${formatTime(durationSec)})</span>
+          <a
+            href="${url}"
+            download="letter-i-practice-clip-${clipCounter}.webm"
+            class="font-bold text-indigo-600 hover:text-indigo-800 underline"
+          >
+            ⬇ Download .webm
+          </a>
+        </div>
+        <audio controls src="${url}" class="w-full h-9"></audio>
+      `;
+      listEl.prepend(clipCard);
+      document.getElementById('clips-count').textContent =
+        `${clipCounter} ${clipCounter === 1 ? 'clip' : 'clips'}`;
+    }
+
+    // =========================================================================
+    // 6. HELPERS & INITIALIZATION
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+
+    function bindEvents() {
+      // View mode buttons
+      document.getElementById('btn-mode-all').addEventListener('click', () => {
+        state.viewMode = 'all';
+        document.getElementById('btn-mode-all').className =
+          'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-white text-slate-900 shadow-2xs transition cursor-pointer';
+        document.getElementById('btn-mode-focus').className =
+          'px-3.5 py-2 rounded-xl text-xs font-extrabold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        renderQuestions();
+      });
+
+      document.getElementById('btn-mode-focus').addEventListener('click', () => {
+        state.viewMode = 'focus';
+        document.getElementById('btn-mode-focus').className =
+          'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-white text-slate-900 shadow-2xs transition cursor-pointer';
+        document.getElementById('btn-mode-all').className =
+          'px-3.5 py-2 rounded-xl text-xs font-extrabold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        renderQuestions();
+      });
+
+      // Category tabs
+      document.querySelectorAll('.cat-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          state.selectedCategory = tab.getAttribute('data-cat');
+          state.focusIndex = 0;
+          document.querySelectorAll('.cat-tab').forEach(t => {
+            const active = t === tab;
+            t.className = active
+              ? 'cat-tab px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white transition cursor-pointer'
+              : 'cat-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer';
+          });
+          renderQuestions();
+        });
+      });
+
+      // Focus prev/next
+      document.getElementById('btn-prev-q').addEventListener('click', () => {
+        if (state.focusIndex > 0) {
+          state.focusIndex--;
+          renderQuestions();
+        }
+      });
+      document.getElementById('btn-next-q').addEventListener('click', () => {
+        const len = getFilteredQuestions().length;
+        if (state.focusIndex < len - 1) {
+          state.focusIndex++;
+          renderQuestions();
+        }
+      });
+
+      // Stop speech & reset quiz
+      document.getElementById('btn-stop-speech').addEventListener('click', stopAllSpeech);
+      document.getElementById('btn-reset-quiz').addEventListener('click', () => {
+        stopAllSpeech();
+        state.answers = {};
+        state.focusIndex = 0;
+        renderQuestions();
+      });
+      document.getElementById('btn-summary-review').addEventListener('click', () => {
+        state.viewMode = 'all';
+        document.getElementById('btn-mode-all').click();
+        document.getElementById('questions-container').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      // Voice recorder controls
+      document.getElementById('btn-start-rec').addEventListener('click', startRecording);
+      document.getElementById('btn-stop-rec').addEventListener('click', stopRecording);
+      document.getElementById('btn-next-prompt').addEventListener('click', () => {
+        state.promptIndex++;
+        updatePromptDisplay();
+      });
+      document.getElementById('btn-speak-prompt').addEventListener('click', () => {
+        const currentText = SPEAKING_PROMPTS[state.promptIndex % SPEAKING_PROMPTS.length];
+        speakText(currentText, `prompt-${state.promptIndex}`);
+      });
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = () => {
+          pickEnglishVoice();
+        };
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      bindEvents();
+      updatePromptDisplay();
+      renderQuestions();
+    });
+  </script>
 </body>
 </html>
